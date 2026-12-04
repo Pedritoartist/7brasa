@@ -34,6 +34,9 @@ body {
 }
 @media (min-width: 800px) {
   .palco { background-image: url(../img/corte-grande/quadro-001.webp); }
+  /* No computador o corte é mais curto (2 telas): com a barra lateral do PC,
+     uma rolagem longa sem a página "andar" dá a impressão de travado */
+  .cena { height: 200vh; }
 }
 
 #tela {
@@ -321,6 +324,10 @@ h2 {
   .texto-inicio, .brasao { opacity: 1; transform: none; }
   .texto-fim, .dica { display: none; }
   .revelar { opacity: 1; transform: none; transition: none; }
+  /* Sem animação, não existe corte para rolar: o topo vira uma tela normal
+     (antes ficava 2,8 telas de altura parado e parecia "travado") */
+  .cena { height: auto; }
+  .palco { position: relative; background-image: url(../img/corte-pequeno/quadro-119.webp); }
 }
 
 /* ===== Rodapé ===== */
