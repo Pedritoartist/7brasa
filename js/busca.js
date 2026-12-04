@@ -16,7 +16,7 @@ const ITENS = [
 
   // --- Partes do site ---
   { tipo: 'No site', titulo: 'Os mais pedidos', texto: 'Picanha na frigideira, chorepan e abacaxi.', extra: 'favoritos destaque', link: '#mais-pedidos' },
-  { tipo: 'Prato típico', titulo: 'Abacaxi com sal, limão e cachaça', texto: 'Um prato típico da 7Brasa: abacaxi fresco, sal grosso, raspas de limão e cachaça.', extra: 'abacaxi cachaca limao sal tipico', link: '#mais-pedidos' },
+  { tipo: 'Prato típico', titulo: 'Abacaxi com sal, limão e cachaça', texto: 'Um prato típico da 7Brasa: abacaxi fresco com sal de parrilla, limão espremido na hora, raspas de limão e um toque de cachaça.', extra: 'abacaxi cachaca limao sal parrilla parrilha tipico', link: '#mais-pedidos' },
   { tipo: 'No site', titulo: 'Galeria de eventos', texto: 'Fotos dos nossos eventos: piscina, salão, jardim.', extra: 'fotos imagens galeria trabalho', link: '#galeria' },
   { tipo: 'No site', titulo: 'Cardápio completo (PDF)', texto: 'Todas as opções, com fotos, para baixar.', extra: 'pdf baixar download cardapio completo', link: 'cardapio-7brasa.pdf' },
   { tipo: 'No site', titulo: 'Instagram @7bbrasa', texto: 'Veja mais fotos e vídeos dos eventos.', extra: 'instagram insta rede social', link: 'https://www.instagram.com/7bbrasa/' },
