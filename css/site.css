@@ -494,3 +494,6 @@ h1 em, h2 em { font-style: normal; color: var(--cobre-claro); }
 .modo-toque #tela { cursor: pointer; }                  /* tocar no vídeo repete o corte */
 .modo-toque .dica { transition: opacity .4s; }
 .modo-toque.tocou .dica { opacity: 0; }                 /* a dica some quando o corte começa */
+
+/* ===== Fagulhas de brasa (js/fagulhas.js): por cima do vídeo, por baixo dos textos ===== */
+.fagulhas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
