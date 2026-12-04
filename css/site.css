@@ -1,0 +1,449 @@
+/* ===== Cores da marca (medidas no logo) ===== */
+:root {
+  --carvao: #120d09;      /* fundo bem escuro, quase preto */
+  --carvao-logo: #251C13; /* marrom-carvão do logo */
+  --cobre: #A25827;       /* cobre do "7B" */
+  --cobre-claro: #d98b4e; /* cobre mais claro, para destaques no escuro */
+  --creme: #f3e7d6;       /* creme para o texto */
+  --progresso: 0;         /* 0 = começo do corte, 1 = fim (o JavaScript atualiza) */
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  background: var(--carvao);
+  color: var(--creme);
+  /* Fonte do texto (identidade visual, opção B) */
+  font-family: "Archivo Narrow", "Arial Narrow", system-ui, sans-serif;
+}
+
+/* ===== A cena alta e o palco grudado ===== */
+.cena {
+  height: 280vh;            /* 2,8 telas: quanto MENOR, mais rápido o corte (antes era 400vh) */
+  position: relative;
+}
+
+.palco {
+  position: sticky;         /* gruda no topo enquanto a cena passa */
+  top: 0;
+  height: 100vh;
+  height: 100svh;           /* no celular, considera a barra do navegador */
+  overflow: hidden;
+  /* 1º quadro já no CSS: aparece antes do JavaScript (e mesmo sem ele) */
+  background: var(--carvao) url(../img/corte-pequeno/quadro-001.webp) 58% center / cover no-repeat;
+}
+@media (min-width: 800px) {
+  .palco { background-image: url(../img/corte-grande/quadro-001.webp); }
+}
+
+#tela {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Escurece a esquerda (no celular, escurece embaixo) para o texto ler bem */
+.sombra {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(18,13,9,.92) 0%, rgba(18,13,9,.55) 40%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ===== Brasão no topo ===== */
+.brasao {
+  position: absolute;
+  top: 1.25rem;
+  left: 6vw;
+  width: 52px;
+  height: auto;
+  filter: drop-shadow(0 2px 10px rgba(0,0,0,.6)); /* sombra: destaca sobre a foto */
+  opacity: calc(1 - var(--progresso) * 4);         /* some junto com o texto do início */
+}
+
+/* ===== Textos ===== */
+.texto {
+  position: absolute;
+  left: 6vw;
+  right: 6vw;
+  bottom: 9vh;
+  max-width: 34rem;
+}
+
+h1 {
+  font-family: "Gloock", Georgia, serif;   /* fonte dos títulos (opção B) */
+  font-size: clamp(2.6rem, 11vw, 5.5rem);
+  line-height: .95;
+  font-weight: 400;                          /* a Gloock só tem um peso, e ele já é forte */
+}
+
+h2 {
+  font-family: "Gloock", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.8rem, 7vw, 3.2rem);
+  line-height: 1.05;
+}
+
+.apoio {
+  margin: 1rem 0 1.5rem;
+  font-size: 1.15rem;       /* letra estreita: um pouco maior para ler bem */
+  line-height: 1.5;
+  max-width: 26rem;
+}
+.apoio strong { color: var(--cobre-claro); font-weight: 600; }
+
+/* O botão: a cor de MAIOR contraste da página fica só nele */
+.botao {
+  display: inline-block;
+  background: var(--cobre);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 1rem 1.5rem;
+  border-radius: 999px;
+  min-height: 48px;         /* tamanho bom para o dedo */
+  transition: background .2s, transform .2s;
+}
+/* No hover o fundo clareia, então o texto vira escuro para continuar legível */
+.botao:hover { background: var(--cobre-claro); color: var(--carvao); transform: translateY(-2px); }
+.botao:focus-visible { outline: 3px solid var(--creme); outline-offset: 3px; }
+
+/* O texto do início some na primeira parte da rolagem... */
+.texto-inicio {
+  opacity: calc(1 - var(--progresso) * 4);
+  transform: translateY(calc(var(--progresso) * -80px));
+}
+/* ...e o do fim aparece na última parte */
+.texto-fim {
+  opacity: calc((var(--progresso) - .8) * 5);
+  pointer-events: none;
+}
+
+.dica {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  font-size: .9rem;
+  padding: .4rem .8rem;
+  border-radius: 999px;
+  background: rgba(18,13,9,.75);   /* fundo escuro atrás da dica: contraste garantido */
+  opacity: calc(1 - var(--progresso) * 10);
+}
+
+/* Barrinha que mostra os quadros carregando */
+.carregando {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 3px;
+  background: rgba(255,255,255,.08);
+}
+.carregando span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--cobre-claro);
+  transition: width .2s;
+}
+.carregando.pronto { opacity: 0; transition: opacity .6s; }
+
+/* =========================================================
+   SEÇÕES DA PÁGINA (depois do corte da picanha)
+   ========================================================= */
+.secao { padding: 5.5rem 6vw; }
+.miolo { max-width: 68rem; margin: 0 auto; }
+.sobretitulo {
+  font-size: .85rem; font-weight: 600; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--cobre-claro); margin-bottom: .6rem;
+}
+.secao h2 { margin-bottom: 1rem; }
+.secao .intro { font-size: 1.15rem; line-height: 1.55; max-width: 34rem; opacity: .8; }
+
+/* ===== Faixa de números ===== */
+.numeros { background: var(--carvao-logo); padding-block: 3rem; }
+.numeros ul {
+  list-style: none; padding: 0; max-width: 68rem; margin: 0 auto;
+  display: grid; gap: 1.75rem; grid-template-columns: 1fr;
+}
+.numeros li { border-left: 2px solid var(--cobre); padding-left: 1rem; }
+.numeros strong {
+  display: block; font-family: "Gloock", Georgia, serif; font-weight: 400;
+  font-size: 2.4rem; line-height: 1.1; color: var(--cobre-claro);
+}
+.numeros span { font-size: 1.1rem; line-height: 1.4; opacity: .85; }
+
+/* ===== Da brasa à mesa: 3 etapas com foto ===== */
+.etapas { list-style: none; padding: 0; margin-top: 3rem; display: grid; gap: 3.5rem; }
+.etapa { display: grid; gap: 1.25rem; align-items: center; }
+.etapa figure { margin: 0; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 5; }
+.etapa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.etapa .num {
+  font-family: "Gloock", Georgia, serif; font-size: 3.2rem; line-height: 1;
+  color: var(--cobre); display: block; margin-bottom: .4rem;
+}
+.etapa h3 { font-family: "Gloock", Georgia, serif; font-weight: 400; font-size: 1.9rem; margin-bottom: .5rem; }
+.etapa p { font-size: 1.15rem; line-height: 1.55; opacity: .85; max-width: 26rem; }
+
+/* ===== Os mais pedidos =====
+   No celular: carrossel que se arrasta para o lado (scroll-snap faz "encaixar" em cada cartão).
+   No computador: 3 colunas lado a lado. */
+.pratos-destaque {
+  list-style: none; padding: 0 6vw 1rem; margin: 2.5rem -6vw 0;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 1rem;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  scroll-padding-inline: 6vw;   /* o "encaixe" respeita a margem: o cartão não gruda na borda */
+}
+.pratos-destaque::-webkit-scrollbar { display: none; }
+.prato-card { scroll-snap-align: start; }
+.prato-card figure { margin: 0 0 1rem; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 5; }
+.prato-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
+.prato-card:hover img { transform: scale(1.04); }
+.prato-card h3 { font-family: "Gloock", Georgia, serif; font-weight: 400; font-size: 1.6rem; margin-bottom: .35rem; }
+.prato-card p { font-size: 1.1rem; line-height: 1.5; opacity: .8; }
+/* Cartão sem foto (provisório): brasão no centro */
+.sem-foto {
+  background: var(--carvao-logo); border: 1px dashed rgba(217,139,78,.4);
+  display: grid; place-content: center; justify-items: center; gap: .75rem;
+}
+.prato-card .sem-foto img { width: 64px; height: auto; opacity: .55; }
+.sem-foto span { font-size: .95rem; opacity: .6; }
+
+/* ===== Cardápio em 4 passos ===== */
+.cardapio { background: var(--carvao-logo); }
+.passos { list-style: none; padding: 0; margin-top: 2.5rem; display: grid; gap: 1rem; grid-template-columns: 1fr; }
+.passo {
+  background: var(--carvao); border: 1px solid rgba(217,139,78,.22);
+  border-radius: 18px; padding: 1.5rem 1.4rem;
+}
+.passo-num { font-family: "Gloock", Georgia, serif; font-size: 2.4rem; line-height: 1; color: var(--cobre-claro); }
+.passo h3 { font-family: "Gloock", Georgia, serif; font-weight: 400; font-size: 1.5rem; margin: .5rem 0 .2rem; }
+.passo-regra { font-size: .85rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--cobre-claro); margin-bottom: .75rem; }
+.passo p:last-child { font-size: 1.05rem; line-height: 1.5; opacity: .8; }
+.acoes { margin-top: 2.25rem; display: flex; flex-wrap: wrap; gap: .75rem; }
+/* Botão secundário: só o contorno, para não competir com o principal */
+.botao-contorno { background: transparent; color: var(--creme); box-shadow: inset 0 0 0 1.5px var(--cobre-claro); }
+.botao-contorno:hover { background: var(--cobre-claro); color: var(--carvao); }
+
+/* ===== Galeria de eventos ===== */
+.galeria {
+  list-style: none; padding: 0; margin-top: 2.5rem;
+  display: grid; gap: .6rem; grid-template-columns: repeat(2, 1fr);
+}
+.galeria li { aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; }
+.g-destaque { grid-column: span 2; aspect-ratio: 4 / 3 !important; } /* a 1ª foto ocupa a largura toda */
+.galeria button {
+  all: unset; display: block; width: 100%; height: 100%; cursor: zoom-in; position: relative;
+}
+.galeria img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease, filter .3s; }
+.galeria button:hover img { transform: scale(1.05); }
+.galeria button:focus-visible { outline: 3px solid var(--creme); outline-offset: -3px; }
+
+/* Janela da foto ampliada */
+.janela-foto {
+  border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh;
+  width: 100vw; height: 100vh; color: var(--creme);
+}
+.janela-foto::backdrop { background: rgba(10,7,5,.92); }
+.janela-foto figure { height: 100%; margin: 0; display: grid; place-content: center; justify-items: center; gap: .9rem; padding: 4rem 1rem 2rem; }
+.janela-foto img { max-width: min(92vw, 900px); max-height: calc(100vh - 9rem); object-fit: contain; border-radius: 10px; }
+.janela-foto figcaption { font-size: 1.1rem; opacity: .85; }
+.janela-foto button {
+  position: fixed; width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(37,28,19,.85); color: var(--creme); font-size: 1.6rem; line-height: 1;
+}
+.janela-foto button:hover { background: var(--cobre); }
+.janela-foto button:focus-visible { outline: 3px solid var(--creme); outline-offset: 2px; }
+.jf-fechar { top: 1rem; right: 1rem; font-size: 1.2rem !important; }
+.jf-seta { top: 50%; translate: 0 -50%; font-size: 2.2rem !important; }
+.jf-anterior { left: .75rem; }
+.jf-proxima { right: .75rem; }
+
+/* ===== Animação ao rolar: o elemento "sobe" suavemente ao aparecer =====
+   O JavaScript coloca a classe .visivel quando o elemento entra na tela. */
+.revelar { opacity: 0; transform: translateY(32px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+.revelar.visivel { opacity: 1; transform: none; }
+
+/* ===== Bolinha flutuante do WhatsApp (acompanha a pessoa a página toda) =====
+   Verde do WhatsApp de propósito: todo mundo reconhece na hora, sem precisar ler nada. */
+.zap-fixo {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 10;
+  width: 60px; height: 60px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #25D366; color: #fff;
+  box-shadow: 0 6px 20px rgba(0,0,0,.45);
+  transition: transform .2s ease, box-shadow .2s;
+}
+.zap-fixo:hover { transform: scale(1.08); box-shadow: 0 8px 26px rgba(0,0,0,.55); }
+.zap-fixo:active { transform: scale(.95); }               /* "afunda" ao tocar */
+.zap-fixo:focus-visible { outline: 3px solid var(--creme); outline-offset: 3px; }
+.zap-fixo svg { width: 32px; height: 32px; fill: currentColor; }
+
+/* Um "pulso" suave em volta da bolinha, 3 vezes, para chamar atenção sem incomodar */
+.zap-fixo::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(37,211,102,.55);
+  animation: pulso 2s ease-out 1.5s 3;
+}
+@keyframes pulso {
+  to { box-shadow: 0 0 0 16px rgba(37,211,102,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zap-fixo::after { animation: none; }
+}
+
+/* ===== Telas médias e grandes ===== */
+@media (min-width: 700px) {
+  .numeros ul { grid-template-columns: repeat(3, 1fr); }
+  .etapa { grid-template-columns: 1fr 1fr; gap: 3.5rem; }
+  .etapa:nth-child(even) figure { order: 2; } /* alterna: foto à esquerda, depois à direita */
+  .passos { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1000px) {
+  .pratos-destaque { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); overflow: visible; margin-inline: 0; padding-inline: 0; gap: 2rem; }
+  .passos { grid-template-columns: repeat(4, 1fr); }
+  /* Galeria em 4 colunas; a 1ª foto vira um quadrado grande (2 colunas x 2 linhas) */
+  .galeria { grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .g-destaque { grid-row: span 2; aspect-ratio: auto !important; }
+}
+
+/* ===== Telas grandes (computador): texto à esquerda ===== */
+@media (min-width: 800px) {
+  .sombra {
+    background:
+      linear-gradient(to right, rgba(18,13,9,.92) 0%, rgba(18,13,9,.55) 35%, transparent 60%),
+      linear-gradient(to top, rgba(18,13,9,.7) 0%, transparent 45%);
+  }
+  /* Texto embaixo à esquerda: assim a faca (que começa no alto) não passa por cima */
+  .texto { bottom: 10vh; }
+}
+
+/* Quem pediu "menos movimento" no aparelho vê tudo parado e sem sumir texto */
+@media (prefers-reduced-motion: reduce) {
+  .texto-inicio, .brasao { opacity: 1; transform: none; }
+  .texto-fim, .dica { display: none; }
+  .revelar { opacity: 1; transform: none; transition: none; }
+}
+
+/* ===== Rodapé ===== */
+.rodape { background: var(--carvao-logo); padding: 4rem 6vw 6.5rem; /* espaço embaixo: a bolinha não cobre o texto */ }
+.rodape-grade { display: grid; gap: 2.5rem; }
+.rodape-marca img { width: 56px; height: auto; margin-bottom: 1rem; }
+.rodape-nome { font-family: "Gloock", Georgia, serif; font-size: 1.5rem; margin-bottom: .5rem; }
+.rodape-marca p:last-child { font-size: 1.05rem; line-height: 1.55; opacity: .75; max-width: 22rem; }
+.rodape-titulo {
+  font-family: inherit; font-size: .85rem; font-weight: 600; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--cobre-claro); margin-bottom: 1rem;
+}
+.rodape-lista { list-style: none; padding: 0; display: grid; gap: .5rem; font-size: 1.1rem; line-height: 1.45; }
+.rodape-lista a { color: var(--creme); text-decoration: none; display: inline-block; padding: .35rem 0; }
+.rodape-lista a:hover { color: var(--cobre-claro); text-decoration: underline; text-underline-offset: 4px; }
+.rodape-lista small { opacity: .65; font-size: .95rem; }
+.rodape-final {
+  margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid rgba(217,139,78,.2);
+  font-size: .95rem; opacity: .6;
+}
+@media (min-width: 700px) {
+  .rodape-grade { grid-template-columns: 1.4fr 1fr 1fr; }
+}
+
+/* ===== Lupa (fica dentro da barra do alto) ===== */
+.lupa {
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(243,231,214,.25);
+  background: rgba(18,13,9,.7); backdrop-filter: blur(6px); /* vidro fosco */
+  color: var(--creme); display: grid; place-items: center; cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+.lupa:hover { background: var(--cobre); transform: scale(1.06); }
+.lupa:focus-visible { outline: 3px solid var(--creme); outline-offset: 3px; }
+.lupa svg, .busca-campo svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+/* A dica "Role para cortar" vai para o centro, para não ficar embaixo da lupa */
+.dica { right: auto; left: 50%; translate: -50% 0; top: 5.2rem; white-space: nowrap; } /* abaixo da barra do alto */
+
+/* ===== Janela de busca ===== */
+.busca {
+  border: 1px solid rgba(217,139,78,.3); border-radius: 18px; padding: 0;
+  width: min(92vw, 36rem); max-height: 80vh; margin: 8vh auto auto;
+  background: var(--carvao); color: var(--creme);
+}
+.busca::backdrop { background: rgba(10,7,5,.8); backdrop-filter: blur(3px); }
+.busca-campo {
+  display: flex; align-items: center; gap: .6rem; padding: .9rem 1rem;
+  border-bottom: 1px solid rgba(217,139,78,.25); position: sticky; top: 0; background: var(--carvao);
+}
+.busca-campo input {
+  flex: 1; min-width: 0; background: none; border: 0; color: var(--creme);
+  font: inherit; font-size: 1.15rem; padding: .4rem 0; outline: none;
+}
+.busca-campo input::placeholder { color: rgba(243,231,214,.5); }
+.busca-fechar {
+  width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--carvao-logo); color: var(--creme); font-size: 1rem;
+}
+.busca-fechar:hover { background: var(--cobre); }
+.busca-fechar:focus-visible { outline: 3px solid var(--creme); outline-offset: 2px; }
+.busca-status { padding: .9rem 1.1rem .4rem; font-size: .95rem; opacity: .7; }
+.busca-resultados { list-style: none; padding: 0 .6rem .8rem; }
+.busca-resultados a {
+  display: grid; gap: .15rem; padding: .8rem .6rem; border-radius: 12px;
+  color: var(--creme); text-decoration: none;
+}
+.busca-resultados a:hover, .busca-resultados a:focus-visible { background: var(--carvao-logo); outline: none; }
+.r-tipo { font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--cobre-claro); }
+.busca-resultados strong { font-size: 1.1rem; font-weight: 600; }
+.r-texto { font-size: 1rem; line-height: 1.45; opacity: .75; }
+
+/* Texto só para leitores de tela (invisível na tela, mas lido em voz alta) */
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* =========================================================
+   IDEIAS TRAZIDAS DO TESTE NO LOVABLE
+   ========================================================= */
+
+/* Âncoras (#cardapio etc.) param abaixo da barra fixa, sem esconder o título */
+html { scroll-padding-top: 5rem; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* 1) Barra fixa no alto */
+.barra-topo {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .75rem 6vw; transition: background .3s, box-shadow .3s;
+}
+/* Depois que a pessoa rola, ganha fundo escuro de "vidro fosco" */
+.barra-topo.rolou {
+  background: rgba(18,13,9,.82); backdrop-filter: blur(10px);
+  box-shadow: 0 1px 0 rgba(217,139,78,.18);
+}
+.marca { display: flex; align-items: center; gap: .6rem; color: var(--creme); text-decoration: none; min-height: 44px; }
+.marca img { width: 34px; height: auto; filter: drop-shadow(0 2px 8px rgba(0,0,0,.6)); }
+.marca span { font-family: "Gloock", Georgia, serif; font-size: 1.35rem; }
+.marca:focus-visible { outline: 3px solid var(--creme); outline-offset: 4px; border-radius: 6px; }
+.barra-acoes { display: flex; align-items: center; gap: .6rem; }
+.botao-barra { display: none; padding: .6rem 1.2rem; min-height: 44px; font-size: .95rem; }
+/* No celular a bolinha do WhatsApp já faz esse papel; o botão aparece só em telas maiores */
+@media (min-width: 700px) { .botao-barra { display: inline-flex; align-items: center; } }
+
+/* 2) Destaque em cobre nos títulos (ex.: "Da brasa / à mesa.").
+   Sem itálico: a Gloock não tem versão itálica (o navegador "entorta" a letra, o que fica falso),
+   e título serifado em itálico virou clichê de site feito por IA. O destaque fica só na cor. */
+h1 em, h2 em { font-style: normal; color: var(--cobre-claro); }
+
+/* 3) Segundo botão no topo, ao lado do principal */
+.texto-inicio .botao { margin: 0 .5rem .6rem 0; }
+
+/* 4) Link para o Instagram no fim da galeria */
+.link-insta {
+  display: inline-block; margin-top: 1.75rem; padding: .5rem 0;
+  color: var(--cobre-claro); text-decoration: none; font-weight: 600; font-size: 1.1rem;
+}
+.link-insta:hover { text-decoration: underline; text-underline-offset: 4px; }
+.link-insta:focus-visible { outline: 3px solid var(--creme); outline-offset: 3px; }
+
+/* 5) Chamada final antes do rodapé */
+.chamada-final {
+  padding-block: 6rem;
+  background:
+    radial-gradient(ellipse at 15% 100%, rgba(162,88,39,.28), transparent 60%),
+    var(--carvao);
+}
+.chamada-final h2 { font-size: clamp(2.4rem, 9vw, 4.5rem); line-height: 1; margin-bottom: 1.25rem; }
+.chamada-final .intro { margin-bottom: 2rem; }
