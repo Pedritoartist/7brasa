@@ -1,16 +1,16 @@
 // ===== Flipbook: troca os quadros do vídeo conforme a pessoa rola =====
 
 // 1) Configuração
-const QUADROS_NO_VIDEO = 119;                    // quantas imagens existem na pasta
-const telaPequena = window.innerWidth < 800;     // celular? usa as imagens menores (mais leves)
-const PASTA = telaPequena ? 'img/corte-pequeno/' : 'img/corte-grande/';
-// No celular usamos 1 quadro sim, 1 não (60 em vez de 119): metade do peso,
-// e na tela pequena a diferença quase não aparece.
+const QUADROS_NO_VIDEO = 119;                    // quantas imagens existem em cada pasta
+const telaPequena = window.innerWidth < 800;     // celular?
+// Celular: quadros recortados só na área que aparece (720x540, nítidos e leves).
+// Computador: quadros grandes (1280 px) para a tela inteira.
+const PASTA = telaPequena ? 'img/corte-celular/' : 'img/corte-grande/';
+// No celular baixamos 1 quadro sim, 1 não (60 no total). A fluidez vem da
+// "mistura" entre quadros vizinhos (passo 5), então quase não se nota a diferença.
 const PULO = telaPequena ? 2 : 1;
-
-// No celular a tela é "em pé" e o vídeo é "deitado": vamos cortar as laterais.
-// FOCO_X diz onde fica o centro do corte (0 = esquerda, 1 = direita).
-const FOCO_X = 0.58;
+// FOCO_X: onde fica o centro do corte na horizontal (0 = esquerda, 1 = direita)
+const FOCO_X = telaPequena ? 0.5 : 0.58;
 
 // Lista dos números de arquivo que vamos usar (sempre inclui o último quadro)
 const numeros = [];
@@ -21,107 +21,122 @@ const TOTAL = numeros.length;
 // 2) Elementos da página
 const cena = document.getElementById('cena');
 const tela = document.getElementById('tela');
-const pincel = tela.getContext('2d');            // o "pincel" que desenha no canvas
+const pincel = tela.getContext('2d');
 const barra = document.getElementById('barra');
 const carregando = document.getElementById('carregando');
 const textoInicio = document.querySelector('.texto-inicio');
 
-// 3) Ordem de carregamento "inteligente":
-//    1º o quadro inicial, depois 1 a cada 16, 1 a cada 8, 4, 2 e por fim todos.
-//    Assim, em pouco tempo já existe um quadro em cada parte do corte,
-//    e a animação vai ficando mais suave conforme o resto chega.
-const ordem = [0];
+// 3) Ordem de carregamento "inteligente": 1º o quadro inicial e o final,
+//    depois 1 a cada 16, 8, 4, 2 e por fim todos. Em pouco tempo o corte
+//    já funciona inteiro e vai ficando mais suave conforme o resto chega.
+const ordem = [0, TOTAL - 1];
 for (const salto of [16, 8, 4, 2, 1]) {
   for (let i = 0; i < TOTAL; i += salto) if (!ordem.includes(i)) ordem.push(i);
 }
-if (!ordem.includes(TOTAL - 1)) ordem.splice(1, 0, TOTAL - 1); // o último quadro logo no começo
 
 const quadros = new Array(TOTAL);
 let carregados = 0;
-let quadroDesejado = 0;                          // o quadro que a rolagem está pedindo agora
-let quadroNaTela = -1;                           // o quadro que está desenhado de verdade
-
-// Baixa 6 imagens por vez, na ordem acima (o navegador não fica sobrecarregado)
 let proximo = 0;
-function baixarProximo() {
+function baixarProximo() {                       // baixa 6 por vez, na ordem acima
   if (proximo >= ordem.length) return;
   const i = ordem[proximo++];
   const img = new Image();
+  img.decoding = 'async';
   img.src = PASTA + 'quadro-' + String(numeros[i]).padStart(3, '0') + '.webp';
   img.onload = () => {
     quadros[i] = img;
     carregados++;
     barra.style.width = (carregados / TOTAL * 100) + '%';
     if (carregados === TOTAL) carregando.classList.add('pronto');
-    desenhar(quadroDesejado);                    // talvez agora exista um quadro mais próximo
+    precisaDesenhar = true;
+    animar();
     baixarProximo();
   };
   img.onerror = baixarProximo;
 }
 for (let k = 0; k < 6; k++) baixarProximo();
 
-// 4) Ajusta o tamanho do canvas à tela (com nitidez em telas "retina")
-function ajustarTamanho() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  tela.width = tela.clientWidth * dpr;
-  tela.height = tela.clientHeight * dpr;
-  quadroNaTela = -1;                             // mudou o tamanho: precisa redesenhar
-  desenhar(quadroDesejado);
+// Acha o quadro já carregado mais próximo de "indice" (procurando para os dois lados)
+function maisProximo(indice) {
+  for (let d = 0; d < TOTAL; d++) {
+    if (quadros[indice - d]) return indice - d;
+    if (quadros[indice + d]) return indice + d;
+  }
+  return -1;
 }
 
-// 5) Desenha o quadro pedido. Se ele ainda não chegou, usa o mais próximo que já chegou.
-function desenhar(indice) {
-  let escolhido = -1;
-  for (let d = 0; d < TOTAL; d++) {
-    if (quadros[indice - d]) { escolhido = indice - d; break; }
-    if (quadros[indice + d]) { escolhido = indice + d; break; }
-  }
-  if (escolhido === -1 || escolhido === quadroNaTela) return;
+// 4) Tamanho do canvas (nítido em telas "retina", no máximo 2x)
+function ajustarTamanho() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  tela.width = Math.round(tela.clientWidth * dpr);
+  tela.height = Math.round(tela.clientHeight * dpr);
+  precisaDesenhar = true;
+  animar();
+}
 
-  const img = quadros[escolhido];
-  // "cover": a imagem cobre a tela toda, como background-size: cover
+// Desenha uma imagem "cobrindo" o canvas (como background-size: cover)
+function pintar(img, opacidade) {
   const escala = Math.max(tela.width / img.naturalWidth, tela.height / img.naturalHeight);
   const largura = img.naturalWidth * escala;
   const altura = img.naturalHeight * escala;
-  const x = (tela.width - largura) * FOCO_X;     // horizontal: usa o FOCO_X
-  const y = (tela.height - altura) / 2;          // vertical: centralizado
-  pincel.drawImage(img, x, y, largura, altura);
-  quadroNaTela = escolhido;
+  pincel.globalAlpha = opacidade;
+  pincel.drawImage(img, (tela.width - largura) * FOCO_X, (tela.height - altura) / 2, largura, altura);
 }
 
-// 6) A cada rolagem, calculamos o "progresso" (0 a 1) dentro da cena
-let pedidoPendente = false;
+// 5) O segredo da fluidez:
+//    - "posAlvo" é o quadro que a rolagem pede (pode ser quebrado: 12,4).
+//    - "posAtual" corre atrás do posAlvo aos poucos (20% da distância por quadro da tela),
+//      então rolagens rápidas viram um deslizar suave, sem pulos.
+//    - Se o posAtual é 12,4, desenhamos o quadro 12 e, por cima, o 13 com 40% de opacidade:
+//      a "mistura" cria os quadros intermediários que não existem.
+let posAlvo = 0, posAtual = 0, precisaDesenhar = true, animando = false;
 
+function desenharMisturado(posicao) {
+  const a = Math.floor(posicao), fracao = posicao - a;
+  const i1 = maisProximo(a);
+  if (i1 === -1) return;
+  pintar(quadros[i1], 1);
+  const i2 = a + 1;
+  if (fracao > 0.02 && quadros[i2] && i1 === a) pintar(quadros[i2], fracao);
+  pincel.globalAlpha = 1;
+}
+
+function passo() {
+  const diferenca = posAlvo - posAtual;
+  posAtual = Math.abs(diferenca) < 0.01 ? posAlvo : posAtual + diferenca * 0.2;
+  desenharMisturado(posAtual);
+  precisaDesenhar = false;
+  if (posAtual !== posAlvo) requestAnimationFrame(passo); // ainda chegando: continua
+  else animando = false;
+}
+
+function animar() {
+  if (animando || (!precisaDesenhar && posAtual === posAlvo)) return;
+  animando = true;
+  requestAnimationFrame(passo);
+}
+
+// 6) A cada rolagem: calcula o progresso (0 a 1) dentro da cena
 function aoRolar() {
-  if (pedidoPendente) return;                    // evita trabalho repetido
-  pedidoPendente = true;
+  const caixa = cena.getBoundingClientRect();
+  const distancia = caixa.height - window.innerHeight;
+  const progresso = distancia > 0 ? Math.min(Math.max(-caixa.top / distancia, 0), 1) : 0;
 
-  // requestAnimationFrame: desenha no próximo "quadro" da tela (fica suave)
-  requestAnimationFrame(() => {
-    const caixa = cena.getBoundingClientRect();
-    const distancia = caixa.height - window.innerHeight; // quanto dá para rolar dentro da cena
-    const progresso = Math.min(Math.max(-caixa.top / distancia, 0), 1); // limita entre 0 e 1
+  // Passa o progresso para o CSS (textos aparecem/somem)
+  document.documentElement.style.setProperty('--progresso', progresso.toFixed(3));
+  // Texto do início já sumiu? "Desliga" de verdade (botão invisível não recebe toque)
+  textoInicio.style.visibility = progresso > 0.25 ? 'hidden' : '';
 
-    // Passa o progresso para o CSS (textos aparecem/somem)
-    document.documentElement.style.setProperty('--progresso', progresso.toFixed(3));
-
-    // Quando o texto do início já sumiu, "desliga" ele de verdade:
-    // assim o botão invisível não recebe toques sem querer (nem o Tab do teclado)
-    textoInicio.style.visibility = progresso > 0.25 ? 'hidden' : '';
-
-    quadroDesejado = Math.round(progresso * (TOTAL - 1));
-    desenhar(quadroDesejado);
-    pedidoPendente = false;
-  });
+  posAlvo = progresso * (TOTAL - 1);
+  animar();
 }
 
 // 7) Acessibilidade: quem pediu "menos movimento" vê só a imagem final, parada
 const menosMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 window.addEventListener('resize', ajustarTamanho);
 
 if (menosMovimento) {
-  quadroDesejado = TOTAL - 1;                    // desenhar() usa o mais próximo até o último chegar
+  posAlvo = posAtual = TOTAL - 1;
   ajustarTamanho();
 } else {
   ajustarTamanho();

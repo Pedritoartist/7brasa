@@ -29,19 +29,49 @@ body {
   height: 100vh;
   height: 100svh;           /* no celular, considera a barra do navegador */
   overflow: hidden;
-  /* 1º quadro já no CSS: aparece antes do JavaScript (e mesmo sem ele) */
-  background: var(--carvao) url(../img/corte-pequeno/quadro-001.webp) 58% center / cover no-repeat;
+  /* Brilho de brasa atrás do vídeo: ajuda o vídeo a "fazer parte" da página */
+  background: radial-gradient(ellipse 90% 45% at 50% 34%, rgba(162,88,39,.22), transparent 70%), var(--carvao);
 }
 @media (min-width: 800px) {
-  .palco { background-image: url(../img/corte-grande/quadro-001.webp); }
+  .palco { background: var(--carvao); }
   /* No computador o corte é mais curto (2 telas): com a barra lateral do PC,
      uma rolagem longa sem a página "andar" dá a impressão de travado */
   .cena { height: 200vh; }
 }
 
+/* CELULAR: o vídeo fica em tamanho natural, na largura da tela, com as bordas
+   se dissolvendo no fundo (mask-image). Assim ele parece integrado à página,
+   em vez de esticado e borrado na tela inteira. */
 #tela {
+  position: absolute;
+  left: 0;
+  top: 11svh;
   width: 100%;
-  height: 100%;
+  height: min(75vw, 44svh);
+  /* 1º quadro já no CSS: aparece antes do JavaScript (e mesmo sem ele) */
+  background: url(../img/corte-celular/quadro-001.webp) center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 80%, transparent),
+                      linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 80%, transparent),
+                      linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+          mask-composite: intersect;
+  /* Quando o texto do início some, o vídeo desce para o centro e cresce um pouco
+     (sem deixar um vazio embaixo). "entrada" vai de 0 a 1 no primeiro quarto da rolagem. */
+  --entrada: clamp(0, var(--progresso) * 4, 1);
+  transform: translateY(calc(var(--entrada) * 17svh)) scale(calc(1 + var(--entrada) * 0.12));
+  will-change: transform;
+}
+/* COMPUTADOR: o vídeo cobre a tela toda (fica ótimo em tela deitada) */
+@media (min-width: 800px) {
+  #tela {
+    position: static; height: 100%;
+    background-image: url(../img/corte-grande/quadro-001.webp); background-position: 58% center;
+    -webkit-mask-image: none; mask-image: none;
+    transform: none;
+  }
+}
+#tela {
   display: block;
 }
 
@@ -327,7 +357,8 @@ h2 {
   /* Sem animação, não existe corte para rolar: o topo vira uma tela normal
      (antes ficava 2,8 telas de altura parado e parecia "travado") */
   .cena { height: auto; }
-  .palco { position: relative; background-image: url(../img/corte-pequeno/quadro-119.webp); }
+  .palco { position: relative; }
+  #tela { background-image: url(../img/corte-celular/quadro-119.webp); }
 }
 
 /* ===== Rodapé ===== */
