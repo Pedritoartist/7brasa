@@ -485,3 +485,12 @@ h1 em, h2 em { font-style: normal; color: var(--cobre-claro); }
 }
 .chamada-final h2 { font-size: clamp(2.4rem, 9vw, 4.5rem); line-height: 1; margin-bottom: 1.25rem; }
 .chamada-final .intro { margin-bottom: 2rem; }
+/* =========================================================
+   CELULAR: "modo toque" (o corte toca sozinho no 1º toque)
+   A classe .modo-toque é colocada pelo JavaScript (flipbook.js).
+   ========================================================= */
+.modo-toque .cena { height: 100vh; height: 100svh; }    /* topo com 1 tela: sem rolagem "parada" */
+.modo-toque .texto-fim { display: none; }               /* o texto do início fica sempre (tem o botão) */
+.modo-toque #tela { cursor: pointer; }                  /* tocar no vídeo repete o corte */
+.modo-toque .dica { transition: opacity .4s; }
+.modo-toque.tocou .dica { opacity: 0; }                 /* a dica some quando o corte começa */

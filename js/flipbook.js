@@ -135,9 +135,56 @@ function aoRolar() {
 const menosMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 window.addEventListener('resize', ajustarTamanho);
 
+// 8) CELULAR: o corte "toca sozinho" no primeiro sinal de interação
+//    (toque, começo de rolagem, tecla), como um vídeo curto. Tocar no vídeo repete.
+const DURACAO = 2600;                            // milissegundos do corte inteiro
+let tocando = false;
+
+// Curva "acelera e desacelera": começa e termina devagar, como um movimento real
+const suave = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+function tocarCorte() {
+  if (tocando) return;
+  tocando = true;
+  document.documentElement.classList.add('tocou');  // esconde a dica "Toque para cortar"
+  const inicio = performance.now();
+  function quadro(agora) {
+    const t = Math.min((agora - inicio) / DURACAO, 1);
+    posAlvo = posAtual = suave(t) * (TOTAL - 1);
+    desenharMisturado(posAtual);
+    if (t < 1) requestAnimationFrame(quadro);
+    else tocando = false;
+  }
+  requestAnimationFrame(quadro);
+}
+
+// Espera os quadros chegarem (no máximo 1,5 s) antes de tocar, para não "pular"
+function quandoPronto(acao) {
+  const limite = performance.now() + 1500;
+  (function checar() {
+    if (carregados >= TOTAL || performance.now() > limite) acao();
+    else setTimeout(checar, 100);
+  })();
+}
+
+const modoToque = telaPequena && !menosMovimento;
+
 if (menosMovimento) {
   posAlvo = posAtual = TOTAL - 1;
   ajustarTamanho();
+} else if (modoToque) {
+  document.documentElement.classList.add('modo-toque');
+  document.querySelector('.dica').textContent = 'Toque para ver o corte';
+  ajustarTamanho();
+  const primeiroSinal = () => {
+    ['touchstart', 'pointerdown', 'wheel', 'scroll', 'keydown'].forEach((ev) =>
+      window.removeEventListener(ev, primeiroSinal));
+    quandoPronto(tocarCorte);
+  };
+  ['touchstart', 'pointerdown', 'wheel', 'scroll', 'keydown'].forEach((ev) =>
+    window.addEventListener(ev, primeiroSinal, { passive: true }));
+  // Tocar no vídeo (depois do 1º corte) repete do começo
+  tela.addEventListener('click', () => { if (!tocando && posAtual > 0) tocarCorte(); });
 } else {
   ajustarTamanho();
   window.addEventListener('scroll', aoRolar, { passive: true });
