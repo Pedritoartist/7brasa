@@ -6,7 +6,8 @@
 
 import { doc, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { colecao, documento } from './firebase.js';
-import { dinheiro, listaDeItens, aoMudarItens } from './precos.js';
+import { dinheiro, aoMudarItens } from './precos.js';
+import { itensDoCardapio, aoMudarReceitas } from './receitas.js';
 import { orcamentoAtual, contasAtuais, guardarOrcamento } from './orcamento.js';
 import { CURSOS, FOTOS, comoApareceNaProposta, ordemNoCardapio } from './pratos-padrao.js';
 
@@ -39,7 +40,7 @@ const fotoPorId = (id) => FOTOS.find((f) => f.id === id);
 // Cada linha: { chave, curso, nome, desc, incluir, extra }
 function linhasDoCurso(grupo) {
   const orc = orcamentoAtual();
-  const itens = listaDeItens()
+  const itens = itensDoCardapio()   // itens + receitas
     .filter((i) => i.ativo !== false && i.grupo === grupo && orc.escolhidos[i.id])
     .sort(ordemNoCardapio);
 
@@ -270,6 +271,7 @@ $('prop-ver').addEventListener('click', () => {
 // Os preços chegam do banco alguns instantes depois de abrir a página:
 // quando chegarem (ou mudarem), a lista de pratos é refeita
 aoMudarItens(() => { if (!$('tela-proposta').hidden) desenharPratos(); });
+aoMudarReceitas(() => { if (!$('tela-proposta').hidden) desenharPratos(); });
 
 // ============ ABRIR A TELA ============
 export function abrirProposta() {

@@ -161,6 +161,14 @@ function linhaDoItem(item) {
 
 // --- Formulário: novo item ou editar ---
 let editandoId = null;
+let aoCriarItem = null;   // a tela Receitas pede: "me avise o id do item que for criado"
+
+// Usado pela tela Receitas: abre o "Novo item" e avisa quando ele for salvo
+export function novoItem(aoCriar) {
+  abrirFormulario(null);
+  aoCriarItem = aoCriar;
+}
+janela.addEventListener('close', () => { aoCriarItem = null; });
 
 document.getElementById('novo-item').addEventListener('click', () => abrirFormulario(null));
 document.getElementById('cancelar-item').addEventListener('click', () => janela.close());
@@ -249,9 +257,12 @@ form.addEventListener('submit', async (evento) => {
   botaoSalvar.disabled = true;
   try {
     const dados = { ...item, atualizadoEm: serverTimestamp() };
+    let idCriado = null;
     if (editandoId) await setDoc(documento('itens', editandoId), dados);
-    else await addDoc(colecao('itens'), dados);
+    else idCriado = (await addDoc(colecao('itens'), dados)).id;
+    const avisarReceita = aoCriarItem;
     janela.close();
+    if (idCriado && avisarReceita) avisarReceita(idCriado);   // veio da tela Receitas: já entra como ingrediente
     avisarSalvo(`Salvo: ${item.nome}, ${dinheiro.format(item.custo || 0)} / ${item.unidade}.`);
   } catch (erro) {
     avisoForm.textContent = 'Não deu para salvar. Confira a internet e tente de novo.';

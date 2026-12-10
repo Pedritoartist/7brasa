@@ -9,7 +9,7 @@
   <title>Calculadora 7Brasa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600&family=Gloock&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/calculadora.css?v=20261210d">
+  <link rel="stylesheet" href="css/calculadora.css?v=20261210f">
 </head>
 <body>
   <!-- Cada <section> é uma "tela". O JavaScript mostra uma e esconde as outras. -->
@@ -42,6 +42,7 @@
       <a href="#orcamento">Novo orçamento <small>fazer a conta da festa</small></a>
       <a href="#precos">Meus preços <small>alimentar a calculadora</small></a>
       <a href="#salvos">Orçamentos salvos <small>abrir, duplicar, apagar</small></a>
+      <a href="#receitas">Receitas <small>pratos com vários ingredientes</small></a>
       <a href="#ajustes">Ajustes <small>contas e link de acesso</small></a>
     </nav>
   </section>
@@ -243,6 +244,20 @@
     <div id="lista-salvos"></div>
   </section>
 
+  <section id="tela-receitas" class="pagina" hidden>
+    <header class="topo">
+      <a href="#painel" class="voltar" aria-label="Voltar ao início">←</a>
+      <h1>Minhas <em>receitas</em></h1>
+    </header>
+    <p class="discreto">Pratos feitos com vários ingredientes de "Meus preços". A calculadora soma o custo sozinha e, no orçamento, a receita aparece como um prato.</p>
+    <div class="ferramentas">
+      <button id="nova-receita" type="button" class="botao botao-pequeno">+ Nova receita</button>
+    </div>
+    <p id="resumo-receitas" class="discreto" aria-live="polite"></p>
+    <p id="aviso-receitas" class="aviso-ok" aria-live="polite"></p>
+    <div id="lista-receitas"></div>
+  </section>
+
   <!-- Janela do formulário (abre por cima da lista) -->
   <dialog id="janela-item" aria-labelledby="titulo-form">
     <form id="form-item" novalidate>
@@ -312,7 +327,55 @@
     </form>
   </dialog>
 
+  <dialog id="janela-receita" aria-labelledby="titulo-receita">
+    <form id="form-receita" novalidate>
+      <h2 id="titulo-receita">Nova receita</h2>
+
+      <label>Nome da receita
+        <input id="r-nome" maxlength="80" autocomplete="off" placeholder="Ex.: Mousse de maracujá">
+      </label>
+
+      <div class="duas">
+        <label>Onde aparece
+          <select id="r-grupo"></select>
+        </label>
+        <label>Rende (pessoas)
+          <input id="r-rendimento" inputmode="decimal" autocomplete="off" placeholder="Ex.: 10">
+        </label>
+      </div>
+
+      <fieldset class="ingredientes">
+        <legend>Ingredientes de uma receita</legend>
+        <div id="r-ingredientes"></div>
+        <div class="botoes-ingrediente">
+          <button type="button" id="r-mais-ingrediente" class="botao botao-secundario botao-pequeno">+ Ingrediente</button>
+          <button type="button" id="r-novo-ingrediente" class="link-auto">Não achou? Criar ingrediente novo</button>
+        </div>
+        <p id="r-custo" class="dica-forte" aria-live="polite"></p>
+        <p id="r-sem-preco" class="dica alerta-texto" aria-live="polite"></p>
+      </fieldset>
+
+      <label>Como aparece na proposta (opcional)
+        <input id="r-desc" maxlength="120" autocomplete="off" placeholder="Ex.: Mousse leve com calda da fruta">
+      </label>
+
+      <label>Como fazer (opcional, só a equipe vê)
+        <textarea id="r-preparo" rows="3" maxlength="1500" placeholder="Ex.: bater tudo no liquidificador e gelar por 4 horas"></textarea>
+      </label>
+
+      <label class="marcar"><input type="checkbox" id="r-ativo" checked> Ativa (aparece nos orçamentos)</label>
+
+      <p id="aviso-receita" class="aviso" role="alert"></p>
+
+      <div class="acoes">
+        <button type="button" id="apagar-receita" class="apagar">Apagar</button>
+        <button type="button" id="cancelar-receita" class="botao botao-secundario">Cancelar</button>
+        <button type="submit" class="botao">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- type="module": permite usar "import" para trazer o Firebase -->
-  <script type="module" src="js/app.js?v=20261210d"></script>
+  <script type="module" src="js/app.js?v=20261210f"></script>
 </body>
 </html>

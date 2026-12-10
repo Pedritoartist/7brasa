@@ -11,13 +11,14 @@ import { abrirOrcamento } from './orcamento.js';
 import { iniciarSalvos } from './salvos.js';
 import { abrirProposta } from './proposta.js';
 import { iniciarAjustes, abrirAjustes } from './ajustes.js';
+import { iniciarReceitas, abrirReceitas } from './receitas.js';
 
 // --- Telas ---
 // Cada <section id="tela-..."> é uma tela. Só uma aparece por vez.
 // As telas "privadas" têm endereço próprio depois do # (ex.: .../calculadora/#precos),
 // assim o botão "voltar" do celular funciona.
-const TELAS = ['carregando', 'entrar', 'bloqueado', 'painel', 'precos', 'orcamento', 'salvos', 'proposta', 'ajustes'];
-const PRIVADAS = ['painel', 'precos', 'orcamento', 'salvos', 'proposta', 'ajustes'];
+const TELAS = ['carregando', 'entrar', 'bloqueado', 'painel', 'precos', 'orcamento', 'salvos', 'proposta', 'ajustes', 'receitas'];
+const PRIVADAS = ['painel', 'precos', 'orcamento', 'salvos', 'proposta', 'ajustes', 'receitas'];
 let liberado = false;
 
 function mostrar(nome) {
@@ -25,6 +26,7 @@ function mostrar(nome) {
   if (nome === 'orcamento') abrirOrcamento();
   if (nome === 'proposta') abrirProposta();
   if (nome === 'ajustes') abrirAjustes();
+  if (nome === 'receitas') abrirReceitas();
   scrollTo(0, 0);
 }
 
@@ -46,6 +48,7 @@ async function entrar() {
     iniciarPrecos();
     iniciarSalvos();
     iniciarAjustes();
+    iniciarReceitas();
     mostrar(telaDoEndereco());
   } catch (erro) {
     liberado = false;

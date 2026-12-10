@@ -105,7 +105,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 /* ----- Lista de preços ----- */
 .ferramentas { display: flex; gap: 8px; margin: 16px 0 8px; }
-input, select {
+input, select, textarea {
   width: 100%;
   min-height: 48px;
   padding: 10px 14px;
@@ -319,3 +319,24 @@ form label input, form label select { margin-top: 4px; }
 
 /* Link de acesso nos Ajustes */
 #aj-link { margin-bottom: 12px; font-size: .85rem; }
+
+/* ===== Receitas ===== */
+fieldset.ingredientes { border: 1px solid rgba(217, 139, 78, .25); border-radius: 12px; padding: 12px 12px 4px; margin: 0 0 14px; }
+fieldset.ingredientes legend { padding: 0 6px; font-size: .95rem; }
+/* Linha 1: ingrediente (largura toda) + tirar. Linha 2: quantidade + unidade. Cabe no celular. */
+.linha-ingrediente {
+  display: grid; grid-template-columns: 96px 1fr 40px; grid-template-areas: "item item tirar" "qtd unid .";
+  gap: 6px 8px; align-items: center; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--linha);
+}
+.linha-ingrediente select { grid-area: item; }
+.linha-ingrediente input { grid-area: qtd; }
+.linha-ingrediente .unidade { grid-area: unid; }
+.linha-ingrediente .apagar { grid-area: tirar; }
+.linha-ingrediente select, .linha-ingrediente input { margin: 0; min-width: 0; }
+.linha-ingrediente input { text-align: right; }
+.linha-ingrediente .unidade { font-size: .85rem; opacity: .7; min-width: 34px; }
+.linha-ingrediente .apagar { min-height: 40px; font-size: 1.2rem; padding: 0; }
+.botoes-ingrediente { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 4px 0 12px; }
+.alerta-texto { color: #f5c46b; opacity: 1; margin: 0 0 8px; }
+#janela-receita textarea { resize: vertical; margin-top: 4px; }
+.etiqueta-receita { font-size: .75rem; color: var(--cobre-claro); border: 1px solid rgba(217, 139, 78, .4); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }

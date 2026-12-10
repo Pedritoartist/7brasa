@@ -18,6 +18,7 @@ import { colecao, documento } from './firebase.js';
 import { GRUPOS, dinheiro, numeroBR, lerNumero, listaDeItens, aoMudarItens } from './precos.js';
 import { ajustesAtuais, aoMudarAjustes, textoCrianca } from './ajustes.js';
 import { COM_SORVETE } from './pratos-padrao.js';
+import { itensDoCardapio, aoMudarReceitas, ingredientesPara } from './receitas.js';
 
 const GRUPOS_DO_CARDAPIO = ['carnes', 'entradas', 'almoco', 'sobremesas', 'bebidas', 'temperos', 'utensilios'];
 const CHAVE_RASCUNHO = 'calculadora7brasa-rascunho';
@@ -52,7 +53,8 @@ function guardar(alterado = true) {
 // --- Pequenos ajudantes ---
 const $ = (id) => document.getElementById(id);
 const num = (texto) => { const n = lerNumero(texto); return Number.isFinite(n) && n > 0 ? n : 0; };
-const ativos = () => listaDeItens().filter((i) => i.ativo !== false);
+// Itens de "Meus preços" + receitas (cada receita entra como um prato)
+const ativos = () => itensDoCardapio().filter((i) => i.ativo !== false);
 
 function criar(tag, classe, texto) {
   const el = document.createElement(tag);
@@ -80,11 +82,12 @@ function calcular() {
   const kgCarne = (pessoas * gramas) / 1000;
 
   const lista = ativos().filter((i) => i.grupo !== 'equipe' && orc.escolhidos[i.id]);
-  const cortes = lista.filter((i) => i.grupo === 'carnes');
+  const cortes = lista.filter((i) => i.grupo === 'carnes' && !i.ehReceita);   // receita de carne não divide a carne do evento
 
   const linhas = lista.map((item) => {
     let auto;
-    if (item.grupo === 'carnes') auto = cortes.length ? kgCarne / cortes.length : 0;
+    if (item.ehReceita) auto = pessoas / item.rendimento;          // quantas receitas para servir todo mundo
+    else if (item.grupo === 'carnes') auto = cortes.length ? kgCarne / cortes.length : 0;
     else if (item.regra === 'porEvento') auto = Number(item.quantidade) || 0;
     else auto = (Number(item.quantidade) || 0) * pessoas;
     auto = arredondar(auto, item.unidade);
@@ -108,7 +111,7 @@ function calcular() {
 
   const custoTotal = Object.values(porGrupo).reduce((s, v) => s + v, 0);
   const precoFinal = num(orc.precoFinal);
-  const semPreco = linhas.filter((l) => !(Number(l.item.custo) > 0)).map((l) => l.item.nome)
+  const semPreco = linhas.filter((l) => !(Number(l.item.custo) > 0) || l.item.faltaPreco).map((l) => l.item.nome)
     .concat(equipe.filter((e) => e.qtd > 0 && !(e.valor > 0)).map((e) => e.item.nome));
 
   return { adultos, criancas, pessoas, gramas, kgCarne, cortes, linhas, equipe, porGrupo, custoTotal, precoFinal, semPreco };
@@ -172,7 +175,9 @@ function linhaEscolha(item) {
     atualizarNumeros();
   });
   rotulo.append(caixa, criar('span', '', item.nome));
+  if (item.ehReceita) rotulo.append(criar('small', 'etiqueta-receita', `receita · rende ${numeroBR(item.rendimento)}`));
   if (!(Number(item.custo) > 0)) rotulo.append(criar('small', 'sem-preco', 'sem preço'));
+  else if (item.faltaPreco) rotulo.append(criar('small', 'sem-preco', 'falta preço'));
   linha.append(rotulo);
 
   if (marcado) {
@@ -403,10 +408,11 @@ botaoSalvar.addEventListener('click', async () => {
       precoFinal: r.precoFinal,
       lucro: r.precoFinal - r.custoTotal,
     },
-    compras: r.linhas.map((l) => ({
+    // Lista de compras: receita vira os ingredientes dela (multiplicados pelo número de receitas)
+    compras: r.linhas.flatMap((l) => (l.item.ehReceita ? ingredientesPara(l.item, l.qtd) : [{
       id: l.item.id, nome: l.item.nome, grupo: l.item.grupo, unidade: l.item.unidade,
       qtd: l.qtd, custoUnitario: Number(l.item.custo) || 0, custo: l.custo,
-    })),
+    }])),
     atualizadoEm: serverTimestamp(),
     atualizadoPor: 'link de acesso',
   };
@@ -479,6 +485,7 @@ export function esquecerSalvo(id) {
 
 // Quando um preço muda em "Meus preços", o orçamento refaz a conta sozinho
 aoMudarItens(() => desenharTudo());
+aoMudarReceitas(() => desenharTudo());
 // Quando os Ajustes mudam (gramas, criança), a conta é refeita
 aoMudarAjustes(() => atualizarNumeros());
 
