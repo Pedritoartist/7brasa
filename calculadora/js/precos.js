@@ -164,6 +164,17 @@ let editandoId = null;
 
 document.getElementById('novo-item').addEventListener('click', () => abrirFormulario(null));
 document.getElementById('cancelar-item').addEventListener('click', () => janela.close());
+// Se trocar de tela (ou apertar "voltar" no celular), a janela de edição fecha
+addEventListener('hashchange', () => { if (janela.open) janela.close(); });
+
+// Mensagem verde curta depois de salvar, para ter certeza de que deu certo
+let tempoAviso;
+function avisarSalvo(texto) {
+  const aviso = document.getElementById('aviso-precos');
+  aviso.textContent = texto;
+  clearTimeout(tempoAviso);
+  tempoAviso = setTimeout(() => { aviso.textContent = ''; }, 5000);
+}
 campo('grupo').addEventListener('change', ajustarFormulario);
 campo('regra').addEventListener('change', ajustarFormulario);
 campo('unidade').addEventListener('change', ajustarFormulario);
@@ -195,6 +206,7 @@ function abrirFormulario(item) {
 
   ajustarFormulario();
   janela.showModal();
+  janela.scrollTop = 0;   // sempre abre do começo do formulário
   if (!item) campo('nome').focus();
 }
 
@@ -240,6 +252,7 @@ form.addEventListener('submit', async (evento) => {
     if (editandoId) await setDoc(doc(db, 'itens', editandoId), dados);
     else await addDoc(collection(db, 'itens'), dados);
     janela.close();
+    avisarSalvo(`Salvo: ${item.nome}, ${dinheiro.format(item.custo || 0)} / ${item.unidade}.`);
   } catch (erro) {
     avisoForm.textContent = 'Não deu para salvar. Confira a internet e tente de novo.';
     console.error(erro);

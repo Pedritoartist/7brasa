@@ -9,7 +9,7 @@
   <title>Calculadora 7Brasa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600&family=Gloock&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/calculadora.css?v=20261209f">
+  <link rel="stylesheet" href="css/calculadora.css?v=20261210a">
 </head>
 <body>
   <!-- Cada <section> é uma "tela". O JavaScript mostra uma e esconde as outras. -->
@@ -54,13 +54,14 @@
       <a href="#painel" class="voltar" aria-label="Voltar ao início">←</a>
       <h1>Meus <em>preços</em></h1>
     </header>
-    <p class="discreto">O quanto a 7Brasa paga por cada coisa. Só a equipe vê esta tela.</p>
+    <p class="discreto">O quanto a 7Brasa paga por cada coisa. Toque em um item para mudar o preço. Só a equipe vê esta tela.</p>
 
     <div class="ferramentas">
       <input id="busca-itens" type="search" placeholder="Procurar item…" aria-label="Procurar item" autocomplete="off">
       <button id="novo-item" class="botao botao-pequeno">+ Novo item</button>
     </div>
     <p id="resumo-itens" class="discreto" aria-live="polite"></p>
+    <p id="aviso-precos" class="aviso-ok" aria-live="polite"></p>
 
     <div id="lista-itens"></div>
 
@@ -317,6 +318,6 @@
   </dialog>
 
   <!-- type="module": permite usar "import" para trazer o Firebase -->
-  <script type="module" src="js/app.js?v=20261209f"></script>
+  <script type="module" src="js/app.js?v=20261210a"></script>
 </body>
 </html>
