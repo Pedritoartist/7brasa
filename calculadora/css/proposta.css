@@ -1,0 +1,105 @@
+/* ===== Proposta 7Brasa (a página que vira PDF) =====
+   Ideia: um cardápio de restaurante fino feito só para aquela festa.
+   Capa e preço no carvão (como a brasa), o cardápio em papel com textura. */
+:root {
+  --carvao: #120d09;
+  --cobre: #A25827;
+  --creme: #f3e7d6;
+  --creme-suave: #cdb99f;
+  --fumaca: #6f5b49;
+  --fio: #c4a583;
+}
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { background: #5a4d42; font-family: "Archivo Narrow", sans-serif; color: var(--carvao); }
+[hidden] { display: none !important; }
+
+.pagina { width: 210mm; height: 297mm; overflow: hidden; position: relative; margin: 0 auto; page-break-after: always; break-after: page; }
+.pagina:last-child { page-break-after: auto; break-after: auto; }
+.papel { background: #efe4d2 url(../img/proposta/papel.png) 0 0 / 60mm 60mm repeat; }
+.escura { background: var(--carvao); color: var(--creme); }
+h1, h2, h3 { font-family: "Gloock", Georgia, serif; font-weight: 400; }
+
+/* ----- Só na tela: barra de ações e encolher a folha no celular ----- */
+@media screen {
+  body { padding: 76px 0 24px; }
+  .pagina { zoom: var(--zoom, 1); margin: 0 auto 16px; box-shadow: 0 10px 40px rgba(0, 0, 0, .45); }
+  .barra-acoes {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+    padding: 12px 16px; background: rgba(18, 13, 9, .96); color: var(--creme-suave); font-size: 14px;
+  }
+  .barra-acoes button {
+    min-height: 44px; padding: 0 24px; border: 0; border-radius: 999px;
+    background: var(--cobre); color: #fff; font: 600 16px "Archivo Narrow", sans-serif; cursor: pointer;
+  }
+  .barra-acoes button:focus-visible { outline: 2px solid var(--creme); outline-offset: 3px; }
+  .barra-acoes b { color: var(--creme); }
+  .sem-dados { max-width: 420px; margin: 20vh auto; padding: 24px; text-align: center; color: var(--creme); font-size: 18px; line-height: 1.5; }
+}
+@media print {
+  body { background: none; }
+  .barra-acoes, .sem-dados { display: none !important; }
+}
+
+/* ===== 1. Capa: a foto manda ===== */
+.capa-foto { position: absolute; top: 0; left: 0; right: 0; height: 215mm; }
+.capa-foto img { width: 100%; height: 100%; object-fit: cover; object-position: center 78%; display: block; }
+.capa-foto::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 62%; background: url(../img/proposta/degrade-proposta.png) 0 0 / 100% 100% no-repeat; }
+.capa-texto { position: absolute; left: 20mm; right: 20mm; bottom: 34mm; }
+.capa-texto .brasao { width: 17mm; display: block; margin-bottom: 7mm; }
+.capa-texto .para { font-size: 13pt; color: var(--creme-suave); }
+.capa-texto h1 { font-size: 88pt; line-height: .92; margin: 1.5mm 0 6mm; color: var(--creme); overflow-wrap: anywhere; }
+.capa-texto .frase { font-size: 14pt; line-height: 1.5; color: var(--creme); max-width: 150mm; }
+.capa-rodape { position: absolute; left: 20mm; right: 20mm; bottom: 14mm; display: flex; justify-content: space-between; gap: 6mm; font-size: 10pt; color: var(--creme-suave); border-top: 1px solid rgba(217, 139, 78, .45); padding-top: 4mm; }
+
+/* ===== 2. Cardápio: fotos numa coluna, cardápio no papel ===== */
+.p2 { display: grid; grid-template-columns: 78mm 1fr; }
+.coluna-fotos { display: flex; flex-direction: column; gap: 1.2mm; height: 297mm; background: var(--carvao); }
+.coluna-fotos figure { position: relative; overflow: hidden; height: 147.9mm; flex: none; }
+.coluna-fotos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.coluna-fotos figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 12mm 6mm 5mm; color: var(--creme); font-size: 10pt; background: url(../img/proposta/degrade-legenda.png) 0 0 / 100% 100% no-repeat; }
+/* --escala diminui as letras quando o cardápio é grande (o JavaScript ajusta) */
+.menu { --escala: 1; height: 297mm; overflow: hidden; padding: 22mm 18mm 16mm 16mm; display: flex; flex-direction: column; }
+.menu h2 { font-size: 31pt; line-height: 1.02; }
+.menu .sub { font-size: 11.5pt; color: var(--fumaca); margin: 3mm 0 calc(9mm * var(--escala)); }
+.tempo { margin-bottom: calc(7mm * var(--escala)); }
+.tempo h3 { font-size: calc(13pt * var(--escala)); color: var(--cobre); display: flex; align-items: center; gap: 3mm; margin-bottom: calc(2.5mm * var(--escala)); }
+.tempo h3::after { content: ""; flex: 1; height: 1px; background: var(--fio); }
+.prato { margin-bottom: calc(2.4mm * var(--escala)); break-inside: avoid; }
+.prato b { display: block; font-family: "Gloock", serif; font-weight: 400; font-size: calc(14pt * var(--escala)); line-height: 1.25; }
+.prato span { display: block; font-size: calc(10.5pt * var(--escala)); line-height: 1.35; color: var(--fumaca); }
+.assinatura { margin-top: auto; padding-top: 5mm; display: flex; align-items: center; gap: 4mm; font-size: 10pt; color: var(--fumaca); }
+.assinatura img { width: 9mm; }
+
+/* ===== 3. O dia da festa (papel) + investimento (carvão) ===== */
+.p3 { display: flex; flex-direction: column; }
+.conteudo { padding: 20mm 20mm 0; }
+.conteudo h2 { font-size: 34pt; line-height: 1.04; }
+.conteudo .sub { font-size: 12pt; color: var(--fumaca); margin: 3mm 0 9mm; max-width: 140mm; line-height: 1.45; }
+.dia { display: grid; grid-template-columns: repeat(3, 1fr); position: relative; margin-bottom: 9mm; }
+.dia::before { content: ""; position: absolute; top: 2.4mm; left: 2.4mm; right: 0; height: 1px; background: var(--fio); }
+.etapa { position: relative; padding-right: 7mm; }
+.etapa i { display: block; width: 4.8mm; height: 4.8mm; border-radius: 50%; background: #efe4d2; border: 1.4px solid var(--cobre); margin-bottom: 4mm; }
+.etapa:nth-child(2) i { background: var(--cobre); }
+.etapa strong { display: block; font-family: "Gloock", serif; font-weight: 400; font-size: 15pt; margin-bottom: 1.5mm; }
+.etapa p { font-size: 11pt; line-height: 1.45; color: var(--fumaca); }
+.levamos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12mm; border-top: 1px solid var(--fio); }
+.levamos div { padding: 3.6mm 0; border-bottom: 1px solid var(--fio); font-size: 11.5pt; }
+.levamos b { font-weight: 600; }
+.levamos span { color: var(--fumaca); }
+.faixa-foto { margin: 9mm 20mm 0; height: 52mm; border-radius: 1.5mm; overflow: hidden; }
+.faixa-foto img { width: 100%; height: 100%; object-fit: cover; object-position: center 62%; display: block; }
+
+.investimento { margin-top: auto; padding: 13mm 20mm 11mm; }
+.investimento .linha { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; }
+.investimento .rotulo { font-size: 12pt; color: var(--creme-suave); }
+.investimento .valor { white-space: nowrap; font-family: "Gloock", serif; font-size: 52pt; line-height: 1; margin-top: 2.5mm; color: var(--creme); }
+.investimento .por { font-size: 12pt; color: var(--creme-suave); margin-top: 3mm; }
+.aprovar { flex: none; display: inline-block; background: var(--cobre); color: #fff; text-decoration: none; font-weight: 600; font-size: 13pt; padding: 4.5mm 8mm; border-radius: 99px; white-space: nowrap; margin-bottom: 3mm; }
+.condicoes { margin-top: 8mm; padding-top: 5mm; border-top: 1px solid rgba(217, 139, 78, .4); display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; font-size: 10.5pt; line-height: 1.5; color: var(--creme-suave); }
+.condicoes:empty { display: none; }
+.condicoes b { display: block; color: var(--creme); font-weight: 600; margin-bottom: 1mm; }
+.contato { margin-top: 8mm; display: flex; justify-content: space-between; align-items: center; font-size: 10pt; color: var(--creme-suave); }
+.contato img { height: 11mm; }

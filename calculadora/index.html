@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Ferramenta privada: pede ao Google para NÃO mostrar esta página nas buscas -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#120d09">
+  <title>Calculadora 7Brasa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600&family=Gloock&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/calculadora.css?v=20261209f">
+</head>
+<body>
+  <!-- Cada <section> é uma "tela". O JavaScript mostra uma e esconde as outras. -->
+
+  <section id="tela-carregando" class="cartao">
+    <img class="brasao" src="../img/logo/brasao-7b.webp" alt="Brasão 7B" width="120" height="158">
+    <p class="discreto">Acendendo a brasa…</p>
+  </section>
+
+  <section id="tela-entrar" class="cartao" hidden>
+    <img class="brasao" src="../img/logo/brasao-7b.webp" alt="Brasão 7B" width="120" height="158">
+    <h1>Calculadora <em>7Brasa</em></h1>
+    <p>Área restrita para a equipe da 7Brasa.</p>
+    <button id="entrar" class="botao">Entrar com Google</button>
+    <p id="aviso" class="aviso" role="alert"></p>
+  </section>
+
+  <section id="tela-bloqueado" class="cartao" hidden>
+    <img class="brasao" src="../img/logo/brasao-7b.webp" alt="Brasão 7B" width="120" height="158">
+    <h1>Acesso <em>não liberado</em></h1>
+    <p>A conta <strong id="email-bloqueado"></strong> ainda não tem permissão.</p>
+    <p class="discreto">Peça ao Marcus para liberar o seu e-mail.</p>
+    <button class="botao botao-secundario sair">Entrar com outra conta</button>
+  </section>
+
+  <section id="tela-painel" class="cartao" hidden>
+    <img class="brasao" src="../img/logo/brasao-7b.webp" alt="Brasão 7B" width="120" height="158">
+    <h1>Olá, <em id="nome">churrasqueiro</em>!</h1>
+    <p>O que vamos fazer hoje?</p>
+    <nav class="menu">
+      <a href="#orcamento">Novo orçamento <small>fazer a conta da festa</small></a>
+      <a href="#precos">Meus preços <small>alimentar a calculadora</small></a>
+      <a href="#salvos">Orçamentos salvos <small>abrir, duplicar, apagar</small></a>
+      <a href="#ajustes">Ajustes <small>contas e quem pode entrar</small></a>
+    </nav>
+    <button class="botao botao-secundario sair">Sair</button>
+  </section>
+
+  <!-- ===== Meus preços ===== -->
+  <section id="tela-precos" class="pagina" hidden>
+    <header class="topo">
+      <a href="#painel" class="voltar" aria-label="Voltar ao início">←</a>
+      <h1>Meus <em>preços</em></h1>
+    </header>
+    <p class="discreto">O quanto a 7Brasa paga por cada coisa. Só a equipe vê esta tela.</p>
+
+    <div class="ferramentas">
+      <input id="busca-itens" type="search" placeholder="Procurar item…" aria-label="Procurar item" autocomplete="off">
+      <button id="novo-item" class="botao botao-pequeno">+ Novo item</button>
+    </div>
+    <p id="resumo-itens" class="discreto" aria-live="polite"></p>
+
+    <div id="lista-itens"></div>
+
+    <div class="copia">
+      <h2>Cópia de segurança</h2>
+      <p class="discreto">Baixe uma cópia de vez em quando e guarde no computador. Se algo der errado, é só importar de volta.</p>
+      <div class="lado-a-lado">
+        <button id="baixar-copia" class="botao botao-secundario">Baixar cópia</button>
+        <button id="importar-copia" class="botao botao-secundario">Importar cópia</button>
+      </div>
+      <input id="arquivo-copia" type="file" accept=".json,application/json" hidden>
+      <p id="aviso-copia" class="aviso-ok" role="status"></p>
+    </div>
+  </section>
+
+  <!-- ===== Novo orçamento ===== -->
+  <section id="tela-orcamento" class="pagina com-barra" hidden>
+    <header class="topo">
+      <a href="#painel" class="voltar" aria-label="Voltar ao início">←</a>
+      <h1>Novo <em>orçamento</em></h1>
+    </header>
+    <p class="discreto">Tudo aqui é só para a equipe. O cliente nunca vê custos nem lucro.</p>
+    <p id="orc-situacao" class="faixa" hidden></p>
+
+    <div class="bloco">
+      <h2>1. Cliente</h2>
+      <label>Nome do cliente <input data-campo="cliente.nome" maxlength="80" autocomplete="off" placeholder="Ex.: Betânia"></label>
+      <div class="duas">
+        <label>WhatsApp <input data-campo="cliente.telefone" type="tel" maxlength="20" autocomplete="off" placeholder="(31) 9 ...."></label>
+        <label>Tipo de festa
+          <select data-campo="cliente.tipo">
+            <option value="">Escolha…</option>
+            <option>Aniversário</option>
+            <option>Casamento</option>
+            <option>Batizado</option>
+            <option>Reunião de amigos</option>
+            <option>Outro</option>
+          </select>
+        </label>
+      </div>
+      <div class="duas">
+        <label>Data <input data-campo="cliente.data" type="date"></label>
+        <label>Cidade <input data-campo="cliente.cidade" maxlength="60" autocomplete="off" placeholder="Ex.: Sete Lagoas"></label>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <h2>2. Convidados</h2>
+      <div class="tres">
+        <label>Adultos <input data-campo="adultos" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+        <label>Crianças <input data-campo="criancas" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+        <label>Carne/pessoa (g) <input id="orc-gramas" data-campo="gramas" inputmode="numeric" autocomplete="off" placeholder="600"></label>
+      </div>
+      <p id="orc-pessoas" class="dica-forte" aria-live="polite"></p>
+    </div>
+
+    <div class="bloco">
+      <h2>3. O que vai na festa</h2>
+      <p class="discreto">Marque os itens. A quantidade aparece sozinha; se quiser, troque o número.</p>
+      <p id="orc-carne" class="dica-forte" aria-live="polite"></p>
+      <div id="orc-cardapio"></div>
+    </div>
+
+    <div class="bloco">
+      <h2>4. Equipe e deslocamento</h2>
+      <p class="discreto">O valor da diária vem de "Meus preços". Mude aqui se esta festa for diferente: o preço padrão continua o mesmo.</p>
+      <div id="orc-equipe"></div>
+      <label>Deslocamento (R$) <input data-campo="deslocamento" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+    </div>
+
+    <div class="bloco resultado" id="resultado">
+      <h2>5. <em>Resultado</em></h2>
+      <div id="orc-custos"></div>
+      <div class="linha-valor total"><span>Custo total</span><strong id="orc-custo-total">R$ 0,00</strong></div>
+      <p id="orc-sem-preco" class="alerta-caixa" hidden></p>
+
+      <label class="preco-final">Preço final para o cliente (R$)
+        <input data-campo="precoFinal" inputmode="decimal" autocomplete="off" placeholder="Ex.: 3.000,00">
+      </label>
+      <div class="numeros">
+        <div><small>Lucro</small><strong id="orc-lucro">—</strong><small id="orc-margem"></small></div>
+        <div><small>Por pessoa</small><strong id="orc-por-pessoa">—</strong><small id="orc-nota-crianca">criança conta meia</small></div>
+      </div>
+
+      <a href="#proposta" class="botao link-botao">Montar proposta para o cliente</a>
+      <button id="orc-salvar" type="button" class="botao botao-secundario">Salvar orçamento</button>
+      <p id="orc-aviso-salvar" class="aviso" role="status"></p>
+      <button id="orc-limpar" type="button" class="botao botao-secundario">Começar outro orçamento</button>
+    </div>
+
+    <!-- Barra presa no rodapé: o resumo sempre à vista enquanto ele rola -->
+    <a href="#resultado" class="barra-resumo" onclick="event.preventDefault(); document.getElementById('resultado').scrollIntoView({behavior:'smooth'})">
+      <span>Custo <strong id="barra-custo">R$ 0,00</strong></span>
+      <span>Lucro <strong id="barra-lucro">defina o preço</strong></span>
+    </a>
+  </section>
+
+  <!-- ===== Montar proposta ===== -->
+  <section id="tela-proposta" class="pagina" hidden>
+    <header class="topo">
+      <a href="#orcamento" class="voltar" aria-label="Voltar ao orçamento">←</a>
+      <h1>Montar <em>proposta</em></h1>
+    </header>
+    <p id="prop-cliente" class="faixa"></p>
+    <p class="discreto">É isto que o cliente vai ver. Custos e lucro nunca aparecem, só o preço final.</p>
+
+    <div class="bloco">
+      <h2>1. Pratos</h2>
+      <p class="discreto">Vêm do orçamento, com o nome do cardápio. Desmarque o que não deve aparecer, mude o nome ou acrescente um prato.</p>
+      <div id="prop-pratos"></div>
+    </div>
+
+    <div class="bloco">
+      <h2>2. Fotos do cardápio</h2>
+      <div class="fotos-escolha">
+        <label><img id="prop-mini-1" src="img/proposta/img_0417.jpg" alt="Picanha Grill"><select id="prop-foto-1" aria-label="Primeira foto"></select></label>
+        <label><img id="prop-mini-2" src="img/proposta/img_2066.jpg" alt="Abacaxi na brasa"><select id="prop-foto-2" aria-label="Segunda foto"></select></label>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <h2>3. Condições</h2>
+      <p class="discreto">Ficam guardadas para as próximas propostas. Em branco, não aparecem.</p>
+      <label>Pagamento <input id="prop-pagamento" maxlength="120" autocomplete="off" placeholder="Ex.: 50% na reserva, resto no dia"></label>
+      <label>Validade da proposta <input id="prop-validade" maxlength="60" autocomplete="off" placeholder="Ex.: 7 dias"></label>
+      <label>Não incluso <input id="prop-nao-incluso" maxlength="120" autocomplete="off" placeholder="Ex.: bebidas"></label>
+    </div>
+
+    <button id="prop-ver" type="button" class="botao">Ver proposta e baixar PDF</button>
+    <p id="prop-aviso" class="aviso" role="alert"></p>
+  </section>
+
+  <!-- ===== Ajustes ===== -->
+  <section id="tela-ajustes" class="pagina" hidden>
+    <header class="topo">
+      <a href="#painel" class="voltar" aria-label="Voltar ao início">←</a>
+      <h1>Ajustes da <em>calculadora</em></h1>
+    </header>
+    <p class="discreto">Regras que valem para todos os orçamentos.</p>
+
+    <div class="bloco">
+      <h2>Contas</h2>
+      <label>Carne por pessoa (gramas)
+        <input id="aj-gramas" inputmode="numeric" autocomplete="off" placeholder="600">
+      </label>
+      <p class="dica">A carne do evento é dividida entre os cortes escolhidos. Em cada orçamento ainda dá para mudar só para aquela festa.</p>
+      <label>Quanto uma criança come
+        <select id="aj-crianca">
+          <option value="0">Não conta</option>
+          <option value="0.25">Um quarto de um adulto</option>
+          <option value="0.5">Metade de um adulto</option>
+          <option value="0.75">Três quartos de um adulto</option>
+          <option value="1">Igual a um adulto</option>
+        </select>
+      </label>
+      <button id="aj-salvar-contas" type="button" class="botao">Salvar ajustes</button>
+      <p id="aj-aviso-contas" class="aviso" role="status"></p>
+    </div>
+
+    <div class="bloco">
+      <h2>Quem pode entrar</h2>
+      <p class="discreto">O Marcus e o Pedro sempre entram. Aqui ficam as outras pessoas, como um funcionário. Precisa ser o e-mail de uma conta Google.</p>
+      <div id="aj-emails"></div>
+      <form id="aj-form-email" class="ferramentas" novalidate>
+        <input id="aj-novo-email" type="email" inputmode="email" autocomplete="off" placeholder="nome@gmail.com" aria-label="E-mail para liberar">
+        <button type="submit" class="botao botao-pequeno">Liberar</button>
+      </form>
+      <p id="aj-aviso-emails" class="aviso" role="status"></p>
+    </div>
+  </section>
+
+  <!-- ===== Orçamentos salvos ===== -->
+  <section id="tela-salvos" class="pagina" hidden>
+    <header class="topo">
+      <a href="#painel" class="voltar" aria-label="Voltar ao início">←</a>
+      <h1>Orçamentos <em>salvos</em></h1>
+    </header>
+    <p class="discreto">Abra para continuar, ou duplique para usar de base em outra festa.</p>
+    <div class="ferramentas">
+      <input id="busca-salvos" type="search" placeholder="Procurar cliente ou cidade…" aria-label="Procurar orçamento" autocomplete="off">
+      <button id="novo-do-zero" type="button" class="botao botao-pequeno">+ Novo</button>
+    </div>
+    <p id="resumo-salvos" class="discreto" aria-live="polite"></p>
+    <div id="lista-salvos"></div>
+  </section>
+
+  <!-- Janela do formulário (abre por cima da lista) -->
+  <dialog id="janela-item" aria-labelledby="titulo-form">
+    <form id="form-item" novalidate>
+      <h2 id="titulo-form">Novo item</h2>
+
+      <label>Nome
+        <input id="f-nome" maxlength="80" autocomplete="off" placeholder="Ex.: Picanha">
+      </label>
+
+      <div class="duas">
+        <label>Grupo <select id="f-grupo"></select></label>
+        <label>Unidade <select id="f-unidade"></select></label>
+      </div>
+
+      <label>Custo (R$ por <span id="f-unidade-texto">kg</span>)
+        <input id="f-custo" inputmode="decimal" autocomplete="off" placeholder="Ex.: 90,00">
+      </label>
+
+      <p id="dica-carne" class="dica">Carne: a calculadora divide o total de carne do evento entre os cortes escolhidos no orçamento.</p>
+
+      <div id="campos-quantidade">
+        <div class="duas">
+          <label>Como calcula
+            <select id="f-regra">
+              <option value="porPessoa">Por pessoa</option>
+              <option value="porEvento">Por evento</option>
+            </select>
+          </label>
+          <label>Quantidade
+            <input id="f-quantidade" inputmode="decimal" autocomplete="off" placeholder="Ex.: 0,5">
+          </label>
+        </div>
+        <p id="f-dica" class="dica"></p>
+      </div>
+
+      <label>Observação (opcional)
+        <input id="f-obs" maxlength="200" autocomplete="off" placeholder="Ex.: comprar no açougue X">
+      </label>
+
+      <details class="na-proposta">
+        <summary>Como aparece na proposta do cliente</summary>
+        <label>Nome no cardápio
+          <input id="f-nome-proposta" maxlength="80" autocomplete="off">
+        </label>
+        <label>Descrição (opcional)
+          <input id="f-desc-proposta" maxlength="160" autocomplete="off">
+        </label>
+        <label>Aparece na proposta?
+          <select id="f-na-proposta">
+            <option value="auto">Automático</option>
+            <option value="sim">Sim, como prato</option>
+            <option value="nao">Não (tempero, apetrecho ou ingrediente)</option>
+          </select>
+        </label>
+        <p class="dica">Em branco, a calculadora usa o nome do cardápio.</p>
+      </details>
+
+      <label class="marcar"><input type="checkbox" id="f-ativo" checked> Ativo (aparece nos orçamentos)</label>
+
+      <p id="aviso-form" class="aviso" role="alert"></p>
+
+      <div class="acoes">
+        <button type="button" id="apagar-item" class="apagar">Apagar</button>
+        <button type="button" id="cancelar-item" class="botao botao-secundario">Cancelar</button>
+        <button type="submit" class="botao">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- type="module": permite usar "import" para trazer o Firebase -->
+  <script type="module" src="js/app.js?v=20261209f"></script>
+</body>
+</html>

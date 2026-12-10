@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Proposta 7Brasa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;500;600&family=Gloock&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/proposta.css?v=20261209e">
+</head>
+<body>
+  <!-- Barra só da tela (não sai no PDF) -->
+  <div class="barra-acoes">
+    <button id="baixar" type="button">Baixar PDF</button>
+    <p>Na janela que abrir, escolha <b>"Salvar como PDF"</b>.</p>
+  </div>
+
+  <p id="sem-dados" class="sem-dados" hidden>Esta página é montada pela calculadora. Volte para a calculadora e toque em "Ver proposta e baixar PDF".</p>
+
+  <main id="proposta" hidden>
+    <!-- 1. CAPA -->
+    <section class="pagina escura">
+      <div class="capa-foto"><img src="img/proposta/img_2064.jpg" alt="Picanha fatiada na frigideira de ferro"></div>
+      <div class="capa-texto">
+        <img class="brasao" src="../img/logo/brasao-7b.webp" alt="Brasão 7B">
+        <p class="para">Proposta de churrasco para</p>
+        <h1 data-campo="cliente"></h1>
+        <p class="frase" data-campo="frase"></p>
+      </div>
+      <div class="capa-rodape"><span>7Brasa Churrasco &amp; Eventos</span><span>Proposta feita em <span data-campo="feitaEm"></span></span></div>
+    </section>
+
+    <!-- 2. CARDÁPIO -->
+    <section class="pagina p2 papel">
+      <div class="coluna-fotos" id="fotos"></div>
+      <div class="menu">
+        <h2>O cardápio da festa</h2>
+        <p class="sub">Na ordem em que chega à mesa.</p>
+        <div id="cursos" class="cursos"></div>
+        <div class="assinatura"><img src="../img/logo/brasao-7b.webp" alt=""><span>Preparado para <span data-campo="cliente"></span></span></div>
+      </div>
+    </section>
+
+    <!-- 3. O DIA DA FESTA + INVESTIMENTO -->
+    <section class="pagina p3 papel">
+      <div class="conteudo">
+        <h2>Você só aproveita a festa</h2>
+        <p class="sub">A gente compra, leva, prepara, serve e organiza. São 8 horas de atendimento no total.</p>
+        <div class="dia">
+          <div class="etapa"><i></i><strong>Antes</strong><p>Chegamos com tudo, montamos a churrasqueira e preparamos as entradas.</p></div>
+          <div class="etapa"><i></i><strong>6 horas de festa</strong><p>Churrasco saindo da brasa direto para os convidados, com garçom servindo.</p></div>
+          <div class="etapa"><i></i><strong>Depois</strong><p>Organizamos tudo. O que sobrar de comida fica com você.</p></div>
+        </div>
+        <div class="levamos">
+          <div><b>Compras</b> <span>carnes e insumos escolhidos por nós</span></div>
+          <div><b>Equipe</b> <span data-campo="equipe"></span></div>
+          <div><b>Churrasqueira e carvão</b></div>
+          <div><b>Utensílios</b> <span>pratos, talheres e taças</span></div>
+          <div><b>Carne</b> <span>média de <span data-campo="gramas"></span> g por pessoa</span></div>
+          <div><b>Reserva</b> <span>insumos para até 10 pessoas a mais</span></div>
+        </div>
+      </div>
+
+      <div class="faixa-foto"><img src="img/proposta/img_0428.jpg" alt="Picanhas cortadas, prontas para a brasa"></div>
+
+      <div class="investimento escura">
+        <div class="linha">
+          <div>
+            <p class="rotulo">Investimento para <span data-campo="convidados"></span> convidados</p>
+            <p class="valor" data-campo="preco"></p>
+            <p class="por" data-campo="porPessoa"></p>
+          </div>
+          <a class="aprovar" id="aprovar" href="#">Aprovar pelo WhatsApp</a>
+        </div>
+        <div class="condicoes" id="condicoes"></div>
+        <div class="contato"><span>WhatsApp (31) 9 9524-3718 · instagram.com/7bbrasa</span><img src="../img/logo/brasao-7b.webp" alt=""></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/proposta-pagina.js?v=20261209g"></script>
+</body>
+</html>
