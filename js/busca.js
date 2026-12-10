@@ -43,7 +43,7 @@ const ITENS = [
   ].map((t) => prato(t, 'Extra: carne ao molho', 'carne')),
   ...[
     'Banana caramelizada|Com sorvete de creme', 'Romeu e Julieta na brasa|Queijo coalho com goiabada, enrolado em fatias de bacon',
-    'Abacaxi assado|Com caramelo de castanhas', 'Panqueca de doce de leite|',
+    'Abacaxi assado|Com caramelo', 'Panqueca de doce de leite|',
     'Abacaxi assado com caramelo salgado|Novidade: doce para fechar a festa, servido depois do prato principal',
   ].map((t) => prato(t, 'Sobremesa', 'doce sobremesa')),
 ];

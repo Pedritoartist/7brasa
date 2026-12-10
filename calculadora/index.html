@@ -9,7 +9,7 @@
   <title>Calculadora 7Brasa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600&family=Gloock&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/calculadora.css?v=20261210a">
+  <link rel="stylesheet" href="css/calculadora.css?v=20261210d">
 </head>
 <body>
   <!-- Cada <section> é uma "tela". O JavaScript mostra uma e esconde as outras. -->
@@ -23,29 +23,27 @@
     <img class="brasao" src="../img/logo/brasao-7b.webp" alt="Brasão 7B" width="120" height="158">
     <h1>Calculadora <em>7Brasa</em></h1>
     <p>Área restrita para a equipe da 7Brasa.</p>
-    <button id="entrar" class="botao">Entrar com Google</button>
+    <p class="discreto">Para entrar, abra o link de acesso que o Marcus enviou para você.</p>
     <p id="aviso" class="aviso" role="alert"></p>
   </section>
 
   <section id="tela-bloqueado" class="cartao" hidden>
     <img class="brasao" src="../img/logo/brasao-7b.webp" alt="Brasão 7B" width="120" height="158">
-    <h1>Acesso <em>não liberado</em></h1>
-    <p>A conta <strong id="email-bloqueado"></strong> ainda não tem permissão.</p>
-    <p class="discreto">Peça ao Marcus para liberar o seu e-mail.</p>
-    <button class="botao botao-secundario sair">Entrar com outra conta</button>
+    <h1>Link <em>sem acesso</em></h1>
+    <p>Este link de acesso não vale mais.</p>
+    <p class="discreto">Peça o link novo ao Marcus.</p>
   </section>
 
   <section id="tela-painel" class="cartao" hidden>
     <img class="brasao" src="../img/logo/brasao-7b.webp" alt="Brasão 7B" width="120" height="158">
-    <h1>Olá, <em id="nome">churrasqueiro</em>!</h1>
+    <h1>Olá, <em>Marcus</em>!</h1>
     <p>O que vamos fazer hoje?</p>
     <nav class="menu">
       <a href="#orcamento">Novo orçamento <small>fazer a conta da festa</small></a>
       <a href="#precos">Meus preços <small>alimentar a calculadora</small></a>
       <a href="#salvos">Orçamentos salvos <small>abrir, duplicar, apagar</small></a>
-      <a href="#ajustes">Ajustes <small>contas e quem pode entrar</small></a>
+      <a href="#ajustes">Ajustes <small>contas e link de acesso</small></a>
     </nav>
-    <button class="botao botao-secundario sair">Sair</button>
   </section>
 
   <!-- ===== Meus preços ===== -->
@@ -222,14 +220,11 @@
     </div>
 
     <div class="bloco">
-      <h2>Quem pode entrar</h2>
-      <p class="discreto">O Marcus e o Pedro sempre entram. Aqui ficam as outras pessoas, como um funcionário. Precisa ser o e-mail de uma conta Google.</p>
-      <div id="aj-emails"></div>
-      <form id="aj-form-email" class="ferramentas" novalidate>
-        <input id="aj-novo-email" type="email" inputmode="email" autocomplete="off" placeholder="nome@gmail.com" aria-label="E-mail para liberar">
-        <button type="submit" class="botao botao-pequeno">Liberar</button>
-      </form>
-      <p id="aj-aviso-emails" class="aviso" role="status"></p>
+      <h2>Link de acesso</h2>
+      <p class="discreto">Quem tiver este link entra na calculadora, sem senha e sem login. Envie só para quem trabalha com você.</p>
+      <input id="aj-link" readonly aria-label="Link de acesso da calculadora">
+      <button id="aj-copiar-link" type="button" class="botao">Copiar link</button>
+      <p id="aj-aviso-link" class="aviso-ok" role="status"></p>
     </div>
   </section>
 
@@ -318,6 +313,6 @@
   </dialog>
 
   <!-- type="module": permite usar "import" para trazer o Firebase -->
-  <script type="module" src="js/app.js?v=20261210a"></script>
+  <script type="module" src="js/app.js?v=20261210d"></script>
 </body>
 </html>

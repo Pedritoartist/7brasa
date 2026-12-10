@@ -38,9 +38,9 @@ export const PADRAO_PROPOSTA = {
   'batata-saute': { desc: 'Meia-lua, com manteiga, bacon e cheiro-verde' },
   'salada-tropical': { desc: 'Alface, rúcula, tomatinho, manga e palmito' },
   // Sobremesas
-  'banana-caramelizada': { desc: 'Com sorvete de creme' },
+  'banana-caramelizada': { desc: '', comSorvete: 'Com sorvete de creme' },
   'romeu-julieta': { desc: 'Coalho, goiabada e bacon' },
-  'abacaxi-assado': { desc: 'Com sorvete' },
+  'abacaxi-assado': { nome: 'Abacaxi assado', desc: 'Com caramelo', comSorvete: 'Com caramelo e sorvete' },
   // Ingredientes e apetrechos: entram na conta, mas não aparecem como prato
   'mandioca': { fora: true },
   'oleo': { fora: true },
@@ -52,6 +52,9 @@ export const PADRAO_PROPOSTA = {
   'cebolinha': { fora: true },
   'sorvete': { fora: true },
 };
+
+// Sobremesas que mostram a opção "Com sorvete" no orçamento
+export const COM_SORVETE = ['banana-caramelizada', 'abacaxi-assado'];
 
 // Ordem dos pratos dentro de cada momento: a mesma desta lista (a do cardápio).
 // Itens que não estão na lista vêm depois, em ordem alfabética.
@@ -76,7 +79,9 @@ export function comoApareceNaProposta(item, escolhidos = {}) {
   const padrao = PADRAO_PROPOSTA[item.id] || {};
   let nome = item.nomeProposta || padrao.nome || item.nome;
   if (!item.nomeProposta && item.id === 'arroz' && escolhidos.fraldinha) nome = 'Arroz de fraldinha';
-  const desc = item.descProposta || padrao.desc || '';
+  // Sobremesas que podem ir com ou sem sorvete: o texto muda se "Sorvete de creme" estiver marcado
+  const textoPadrao = escolhidos.sorvete && padrao.comSorvete ? padrao.comSorvete : padrao.desc;
+  const desc = item.descProposta || textoPadrao || '';
   let mostrar = !padrao.fora;
   if (item.naProposta === 'sim') mostrar = true;
   if (item.naProposta === 'nao') mostrar = false;

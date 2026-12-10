@@ -10,7 +10,7 @@
 import {
   collection, doc, onSnapshot, addDoc, setDoc, deleteDoc, writeBatch, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import { db } from './firebase.js';
+import { colecao, db, documento } from './firebase.js';
 import { PADRAO_PROPOSTA } from './pratos-padrao.js';
 
 export const GRUPOS = {
@@ -68,7 +68,7 @@ let pararDeOuvir = null;
 export function iniciarPrecos() {
   if (pararDeOuvir) return;
   pararDeOuvir = onSnapshot(
-    collection(db, 'itens'),
+    colecao('itens'),
     (resposta) => {
       itens = resposta.docs.map((d) => ({ id: d.id, ...d.data() }));
       desenhar();
@@ -249,8 +249,8 @@ form.addEventListener('submit', async (evento) => {
   botaoSalvar.disabled = true;
   try {
     const dados = { ...item, atualizadoEm: serverTimestamp() };
-    if (editandoId) await setDoc(doc(db, 'itens', editandoId), dados);
-    else await addDoc(collection(db, 'itens'), dados);
+    if (editandoId) await setDoc(documento('itens', editandoId), dados);
+    else await addDoc(colecao('itens'), dados);
     janela.close();
     avisarSalvo(`Salvo: ${item.nome}, ${dinheiro.format(item.custo || 0)} / ${item.unidade}.`);
   } catch (erro) {
@@ -266,7 +266,7 @@ document.getElementById('apagar-item').addEventListener('click', async () => {
   const certeza = confirm(`Apagar "${nome}" de vez?\n\nSe só não vai usar agora, prefira desmarcar "Ativo".`);
   if (!certeza) return;
   try {
-    await deleteDoc(doc(db, 'itens', editandoId));
+    await deleteDoc(documento('itens', editandoId));
     janela.close();
   } catch (erro) {
     avisoForm.textContent = 'Não deu para apagar. Tente de novo.';
@@ -332,7 +332,7 @@ seletorArquivo.addEventListener('change', async () => {
       const lote = writeBatch(db);
       for (const item of novos.slice(inicio, inicio + 400)) {
         const idValido = typeof item.id === 'string' && /^[a-z0-9-]{1,60}$/i.test(item.id);
-        const ref = idValido ? doc(db, 'itens', item.id) : doc(collection(db, 'itens'));
+        const ref = idValido ? documento('itens', item.id) : doc(colecao('itens'));
         lote.set(ref, { ...limpar(item), atualizadoEm: serverTimestamp() });
       }
       await lote.commit();

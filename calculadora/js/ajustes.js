@@ -1,16 +1,13 @@
-// ===== "Ajustes": as regras da conta e quem pode entrar =====
-// Fica no banco, em dois documentos:
-//   config/ajustes -> { gramas, fatorCrianca }   (qualquer pessoa liberada pode mudar)
-//   config/acesso  -> { emails: [...] }          (só os DONOS mudam: o porteiro do Firebase garante)
-// Os donos (Marcus e Pedro) ficam nas regras do Firebase, não aqui: eles sempre entram.
+// ===== "Ajustes": as regras da conta e o link de acesso =====
+// Fica no banco, no documento config/ajustes -> { gramas, fatorCrianca }.
+// O acesso é pelo link (veja firebase.js): quem tem o link entra.
 
 import { doc, onSnapshot, setDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import { db } from './firebase.js';
+import { documento, linkDeAcesso } from './firebase.js';
 import { lerNumero, numeroBR } from './precos.js';
 
 const PADRAO = { gramas: 600, fatorCrianca: 0.5 };
 let ajustes = { ...PADRAO };
-let emails = [];
 const ouvintes = [];
 const pararDeOuvir = [];
 
@@ -28,7 +25,7 @@ export function textoCrianca(fator = ajustes.fatorCrianca) {
 
 export function iniciarAjustes() {
   if (pararDeOuvir.length) return;
-  pararDeOuvir.push(onSnapshot(doc(db, 'config', 'ajustes'), (resposta) => {
+  pararDeOuvir.push(onSnapshot(documento('config', 'ajustes'), (resposta) => {
     const dados = resposta.exists() ? resposta.data() : {};
     ajustes = {
       gramas: Number(dados.gramas) > 0 ? Number(dados.gramas) : PADRAO.gramas,
@@ -38,18 +35,11 @@ export function iniciarAjustes() {
     preencherContas();
     ouvintes.forEach((avisar) => avisar(ajustes));
   }, (erro) => console.error(erro)));
-
-  pararDeOuvir.push(onSnapshot(doc(db, 'config', 'acesso'), (resposta) => {
-    const lista = resposta.exists() ? resposta.data().emails : [];
-    emails = Array.isArray(lista) ? lista : [];
-    desenharEmails();
-  }, (erro) => console.error(erro)));
 }
 
 export function pararAjustes() {
   pararDeOuvir.splice(0).forEach((parar) => parar());
   ajustes = { ...PADRAO };
-  emails = [];
 }
 
 // ============ PARTE 1: CONTAS ============
@@ -74,7 +64,7 @@ $('aj-salvar-contas').addEventListener('click', async () => {
     return;
   }
   try {
-    await setDoc(doc(db, 'config', 'ajustes'), { gramas, fatorCrianca }, { merge: true });
+    await setDoc(documento('config', 'ajustes'), { gramas, fatorCrianca }, { merge: true });
     aviso.className = 'aviso-ok';
     aviso.textContent = 'Ajustes salvos. As contas já usam os valores novos.';
   } catch (erro) {
@@ -83,69 +73,22 @@ $('aj-salvar-contas').addEventListener('click', async () => {
   }
 });
 
-// ============ PARTE 2: QUEM PODE ENTRAR ============
-const emailValido = (texto) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(texto);
-
-function desenharEmails() {
-  const lista = $('aj-emails');
-  lista.replaceChildren();
-  if (!emails.length) {
-    const vazio = document.createElement('p');
-    vazio.className = 'discreto';
-    vazio.textContent = 'Ninguém além dos donos ainda.';
-    lista.append(vazio);
-    return;
-  }
-  for (const email of [...emails].sort()) {
-    const linha = document.createElement('div');
-    linha.className = 'linha-email';
-    const texto = document.createElement('span');
-    texto.textContent = email;
-    const tirar = document.createElement('button');
-    tirar.type = 'button';
-    tirar.className = 'apagar';
-    tirar.textContent = 'Tirar';
-    tirar.addEventListener('click', async () => {
-      if (!confirm(`Tirar o acesso de ${email}?\n\nA pessoa não vai mais conseguir entrar na calculadora.`)) return;
-      await gravarEmails(emails.filter((e) => e !== email), `${email} não tem mais acesso.`);
-    });
-    linha.append(texto, tirar);
-    lista.append(linha);
-  }
-}
-
-async function gravarEmails(novaLista, mensagemOk) {
-  const aviso = $('aj-aviso-emails');
-  aviso.className = 'aviso';
-  aviso.textContent = '';
+// ============ PARTE 2: LINK DE ACESSO ============
+// Mostra o link e copia com um toque, para mandar no WhatsApp de quem trabalha com o Marcus
+$('aj-copiar-link').addEventListener('click', async () => {
+  const aviso = $('aj-aviso-link');
   try {
-    await setDoc(doc(db, 'config', 'acesso'), { emails: novaLista });
-    aviso.className = 'aviso-ok';
-    aviso.textContent = mensagemOk;
-    return true;
-  } catch (erro) {
-    aviso.textContent = erro.code === 'permission-denied'
-      ? 'Só o Marcus e o Pedro podem mudar quem entra.'
-      : 'Não deu para salvar. Confira a internet e tente de novo.';
-    console.error(erro);
-    return false;
+    await navigator.clipboard.writeText(linkDeAcesso());
+    aviso.textContent = 'Link copiado. É só colar no WhatsApp.';
+  } catch {
+    $('aj-link').select();                       // celular sem permissão de copiar: deixa selecionado
+    aviso.textContent = 'Toque e segure no link acima para copiar.';
   }
-}
-
-$('aj-form-email').addEventListener('submit', async (evento) => {
-  evento.preventDefault();
-  const campo = $('aj-novo-email');
-  const email = campo.value.trim().toLowerCase();
-  const aviso = $('aj-aviso-emails');
-  aviso.className = 'aviso';
-  if (!emailValido(email)) { aviso.textContent = 'Esse e-mail não parece certo. Ex.: nome@gmail.com'; return; }
-  if (emails.includes(email)) { aviso.textContent = 'Esse e-mail já está liberado.'; return; }
-  if (await gravarEmails([...emails, email], `${email} liberado. A pessoa já pode entrar com essa conta Google.`)) campo.value = '';
 });
 
 export function abrirAjustes() {
   preencherContas();
-  desenharEmails();
+  $('aj-link').value = linkDeAcesso();
   $('aj-aviso-contas').textContent = '';
-  $('aj-aviso-emails').textContent = '';
+  $('aj-aviso-link').textContent = '';
 }

@@ -5,7 +5,7 @@
 // O cliente NUNCA vê custos nem lucro: só o preço final.
 
 import { doc, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import { db } from './firebase.js';
+import { colecao, documento } from './firebase.js';
 import { dinheiro, listaDeItens, aoMudarItens } from './precos.js';
 import { orcamentoAtual, contasAtuais, guardarOrcamento } from './orcamento.js';
 import { CURSOS, FOTOS, comoApareceNaProposta, ordemNoCardapio } from './pratos-padrao.js';
@@ -170,7 +170,7 @@ async function desenharCondicoes() {
   if (!prop().condicoes) {
     let padrao = {};
     try {
-      const salvo = await getDoc(doc(db, 'config', 'proposta'));
+      const salvo = await getDoc(documento('config', 'proposta'));
       if (salvo.exists()) padrao = salvo.data();
     } catch (erro) { console.error(erro); }
     prop().condicoes = {
@@ -264,7 +264,7 @@ $('prop-ver').addEventListener('click', () => {
   window.open('proposta.html', '_blank');   // abre primeiro (o navegador só deixa abrir logo depois do toque)
 
   // Lembra as condições para a próxima proposta
-  setDoc(doc(db, 'config', 'proposta'), { ...prop().condicoes }, { merge: true }).catch((erro) => console.error(erro));
+  setDoc(documento('config', 'proposta'), { ...prop().condicoes }, { merge: true }).catch((erro) => console.error(erro));
 });
 
 // Os preços chegam do banco alguns instantes depois de abrir a página:

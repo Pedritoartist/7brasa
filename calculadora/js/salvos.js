@@ -5,7 +5,7 @@
 import {
   collection, doc, onSnapshot, deleteDoc,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import { db } from './firebase.js';
+import { colecao, documento } from './firebase.js';
 import { dinheiro, numeroBR } from './precos.js';
 import { abrirSalvo, duplicarSalvo, esquecerSalvo, comecarNovo } from './orcamento.js';
 
@@ -19,7 +19,7 @@ let pararDeOuvir = null;
 export function iniciarSalvos() {
   if (pararDeOuvir) return;
   pararDeOuvir = onSnapshot(
-    collection(db, 'orcamentos'),
+    colecao('orcamentos'),
     (resposta) => {
       salvos = resposta.docs.map((d) => ({ id: d.id, ...d.data() }));
       desenhar();
@@ -106,7 +106,7 @@ function cartao(o) {
   apagar.addEventListener('click', async () => {
     if (!confirm(`Apagar o orçamento de ${c.nome || 'cliente sem nome'}? Não dá para desfazer.`)) return;
     try {
-      await deleteDoc(doc(db, 'orcamentos', o.id));
+      await deleteDoc(documento('orcamentos', o.id));
       esquecerSalvo(o.id);
     } catch (erro) {
       alert('Não deu para apagar. Confira a internet e tente de novo.');

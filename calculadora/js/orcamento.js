@@ -14,9 +14,10 @@
 import {
   collection, doc, addDoc, setDoc, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import { auth, db } from './firebase.js';
+import { colecao, documento } from './firebase.js';
 import { GRUPOS, dinheiro, numeroBR, lerNumero, listaDeItens, aoMudarItens } from './precos.js';
 import { ajustesAtuais, aoMudarAjustes, textoCrianca } from './ajustes.js';
+import { COM_SORVETE } from './pratos-padrao.js';
 
 const GRUPOS_DO_CARDAPIO = ['carnes', 'entradas', 'almoco', 'sobremesas', 'bebidas', 'temperos', 'utensilios'];
 const CHAVE_RASCUNHO = 'calculadora7brasa-rascunho';
@@ -194,6 +195,24 @@ function linhaEscolha(item) {
 
     detalhe.append(campo, criar('span', 'unidade', item.unidade), criar('span', 'custo-linha'), voltar);
     linha.append(detalhe);
+
+    // Banana e abacaxi assado: escolher se vai com sorvete (é o mesmo que marcar "Sorvete de creme")
+    if (COM_SORVETE.includes(item.id)) {
+      const opcao = criar('label', 'opcao-sorvete');
+      const caixaSorvete = criar('input');
+      caixaSorvete.type = 'checkbox';
+      caixaSorvete.checked = !!orc.escolhidos.sorvete;
+      caixaSorvete.addEventListener('change', () => {
+        if (caixaSorvete.checked) orc.escolhidos.sorvete = true;
+        else { delete orc.escolhidos.sorvete; delete orc.manual.sorvete; }
+        guardar();
+        desenharCardapio();
+        atualizarNumeros();
+      });
+      opcao.append(caixaSorvete, criar('span', '', 'Com sorvete'),
+        criar('small', '', orc.escolhidos.sorvete ? 'o sorvete entra na conta' : 'sem sorvete'));
+      linha.append(opcao);
+    }
   }
   return linha;
 }
@@ -389,15 +408,15 @@ botaoSalvar.addEventListener('click', async () => {
       qtd: l.qtd, custoUnitario: Number(l.item.custo) || 0, custo: l.custo,
     })),
     atualizadoEm: serverTimestamp(),
-    atualizadoPor: auth.currentUser?.email || '',
+    atualizadoPor: 'link de acesso',
   };
 
   botaoSalvar.disabled = true;
   try {
     if (orc.id) {
-      await setDoc(doc(db, 'orcamentos', orc.id), dados, { merge: true });
+      await setDoc(documento('orcamentos', orc.id), dados, { merge: true });
     } else {
-      const novo = await addDoc(collection(db, 'orcamentos'), { ...dados, criadoEm: serverTimestamp() });
+      const novo = await addDoc(colecao('orcamentos'), { ...dados, criadoEm: serverTimestamp() });
       orc.id = novo.id;
     }
     guardar(false);
